@@ -1,0 +1,110 @@
+import { Award, Building2, CalendarDays, GraduationCap, Users, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
+import { doctor } from "@/content/doctor";
+import type { Localized } from "@/content/types";
+import { Cube } from "@/components/ui/cube";
+import { Pending } from "@/components/ui/pending";
+import { Redacted } from "@/components/ui/redacted";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { Slab } from "@/components/ui/slab";
+import { cn } from "@/lib/cn";
+import type { IndexedSectionProps } from "./types";
+
+/**
+ * About page: the professional record in detail — title, qualifications,
+ * memberships, practice locations and experience. Every value comes from
+ * content/doctor.ts; empty values show a pending chip, never a guess.
+ */
+export function Credentials({ locale, t, index }: IndexedSectionProps) {
+  const c = t.credentials;
+  const rows = t.about.dossier.rows;
+
+  const list = (items: Localized[]): ReactNode =>
+    items.length ? (
+      <ul className="space-y-2">
+        {items.map((item) => (
+          <li key={item[locale]} className="border-s-2 border-gold ps-3">
+            {item[locale]}
+          </li>
+        ))}
+      </ul>
+    ) : null;
+
+  const cards: { key: keyof typeof c.hints; icon: LucideIcon; value: ReactNode; span: string; side: string }[] = [
+    { key: "qualifications", icon: GraduationCap, value: list(doctor.qualifications), span: "lg:col-span-7", side: "[--side:0.8]" },
+    {
+      key: "title",
+      icon: Award,
+      value: doctor.title ? <p className="font-display text-xl font-semibold">{doctor.title[locale]}</p> : null,
+      span: "lg:col-span-5 lg:mt-12",
+      side: "[--side:-0.8]",
+    },
+    { key: "memberships", icon: Users, value: list(doctor.memberships), span: "lg:col-span-4", side: "[--side:1]" },
+    { key: "hospitals", icon: Building2, value: list(doctor.hospitals), span: "lg:col-span-5 lg:-mt-6", side: "[--side:-0.7]" },
+    {
+      key: "experience",
+      icon: CalendarDays,
+      value: doctor.yearsOfExperience ? (
+        <p className="num text-logo-gradient text-6xl leading-none">
+          {doctor.yearsOfExperience}
+          <span className="ms-2 font-sans text-base not-italic text-ivory">{t.about.dossier.years}</span>
+        </p>
+      ) : null,
+      span: "lg:col-span-3",
+      side: "[--side:-1]",
+    },
+  ];
+
+  return (
+    <section id="credentials" aria-labelledby="credentials-title" className="relative bg-bone">
+      <div className="shell py-24 lg:py-32">
+        <div className="reveal grid items-end gap-6 lg:grid-cols-12 lg:gap-x-12">
+          <SectionHeading id="credentials-title" index={index} eyebrow={c.eyebrow} title={c.title} className="lg:col-span-7" />
+          <p className="max-w-md text-lg text-stone lg:col-span-5 lg:pb-2">{c.intro}</p>
+        </div>
+
+        <ul className="mt-14 grid gap-12 lg:grid-cols-12 lg:gap-x-14 lg:gap-y-16">
+          {cards.map(({ key, icon: Icon, value, span, side }, i) => {
+            const dark = key === "experience";
+            return (
+              <li key={key} className={cn(side, span)}>
+                <article className="h-full">
+                  <Slab
+                    shape="te"
+                    skin="gild"
+                    tilt={9}
+                    className={cn("[--cut:26px] [--depth:56px]", dark ? "tone-dark text-ivory" : "text-ink")}
+                    faceClassName={dark ? "grain bg-ink" : "bg-ivory"}
+                    contentClassName="min-h-64 p-7 sm:p-8"
+                  >
+                    <div className="t3d flex items-start justify-between gap-4">
+                      <Cube
+                        icon={<Icon className="size-[46%]" strokeWidth={1.6} />}
+                        className={cn("[--s:3.5rem]", dark && "[--cube-front:var(--color-gold)] [--cube-front-fg:var(--color-ink)]")}
+                      />
+                      <span aria-hidden className="float num num-3d text-4xl leading-none [--num-face:var(--color-gold)] [--z:6px]">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                    </div>
+                    <h3 className="t-card rise mt-7">{rows[key]}</h3>
+                    <p className={cn("mt-1 text-sm", dark ? "text-mist" : "text-stone")}>{c.hints[key]}</p>
+                    <div className="mt-auto pt-6">
+                      {value ?? (
+                        <>
+                          <Redacted lines={[86, 58]} className={cn("mb-5", dark ? "text-ivory" : "text-ink")} />
+                          <Pending label={t.pending.short} />
+                        </>
+                      )}
+                    </div>
+                  </Slab>
+                </article>
+              </li>
+            );
+          })}
+        </ul>
+
+        <p className="mt-10 text-sm text-stone">{t.about.dossier.footnote}</p>
+      </div>
+    </section>
+  );
+}

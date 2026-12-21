@@ -1,0 +1,932 @@
+@import "tailwindcss";
+@import "./depth.css";
+@import "./hero.css";
+
+/* ==========================================================================
+   Modern Surgical Elegance — design tokens
+   Official brand colours: gold #D09A15 · lemon #FFF384
+   Supporting: warm charcoal (ink) and warm off-white (ivory / bone).
+   ========================================================================== */
+
+@theme {
+  --color-gold: #d09a15;
+  --color-gold-deep: #8a640c; /* gold for text on light surfaces (AA) */
+  --color-gold-soft: #e7c257;
+  --color-lemon: #fff384;
+  --color-lemon-pale: #fffad2;
+
+  --color-ink: #15120d;
+  --color-ink-2: #1e1a13;
+  --color-ink-3: #2d271d;
+  --color-ivory: #fbf8ee;
+  --color-bone: #f3ecd8;
+  --color-stone: #665e50; /* muted text on light */
+  --color-mist: #bfb5a3; /* muted text on dark */
+
+  --ease-surgical: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --font-sans: var(--font-readex), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), var(--font-readex), serif;
+  --font-serif: var(--font-bodoni), "Times New Roman", serif;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
+@layer base {
+  :root {
+    --dir: 1;
+    interpolate-size: allow-keywords;
+  }
+  [dir="rtl"] {
+    --dir: -1;
+  }
+
+  html[lang="ar"] {
+    --font-display-face: var(--font-reem);
+  }
+  html[lang="en"] {
+    --font-display-face: var(--font-bodoni);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  html[lang="ar"] body {
+    line-height: 1.85;
+  }
+
+  ::selection {
+    background: var(--color-lemon);
+    color: var(--color-ink);
+  }
+
+  section[id] {
+    scroll-margin-top: 4.5rem;
+  }
+
+  /* 3D cards may swing past the page edge; never let that scroll sideways. */
+  main {
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ==========================================================================
+   Components
+   ========================================================================== */
+
+@layer components {
+  /* ---------- Layout shell ---------- */
+
+  .shell {
+    width: 100%;
+    max-width: 88rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 40rem) {
+    .shell {
+      padding-inline: 2rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .shell {
+      padding-inline: 3rem;
+    }
+  }
+
+  /* ---------- Typography helpers ---------- */
+
+  .num {
+    font-family: var(--font-serif);
+    font-variant-numeric: lining-nums;
+    font-style: italic;
+    font-optical-sizing: auto;
+  }
+
+  /* Eyebrow labels: letter-spacing only for Latin script (it breaks Arabic joining). */
+  .eyebrow {
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  html[lang="en"] .eyebrow,
+  .eyebrow-latin {
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  html[lang="en"] .font-display {
+    letter-spacing: -0.015em;
+  }
+
+  /* Type scale. Arabic display needs more leading and weight than Bodoni. */
+  .t-hero,
+  .t-page,
+  .t-title,
+  .t-sub,
+  .t-card {
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  .t-hero {
+    font-size: clamp(2.7rem, 6.6vw, 6.6rem);
+    line-height: 1.02;
+  }
+  /* Inner-page headings: one step below the home hero. */
+  .t-page {
+    font-size: clamp(2.5rem, 5.4vw, 5.2rem);
+    line-height: 1.04;
+  }
+  .t-title {
+    font-size: clamp(2.1rem, 4.3vw, 3.9rem);
+    line-height: 1.08;
+  }
+  .t-sub {
+    font-size: clamp(1.65rem, 2.6vw, 2.4rem);
+    line-height: 1.12;
+  }
+  .t-card {
+    font-size: clamp(1.25rem, 1.7vw, 1.55rem);
+    line-height: 1.25;
+  }
+  html[lang="en"] :is(.t-hero, .t-page, .t-title, .t-sub) {
+    letter-spacing: -0.02em;
+  }
+  html[lang="ar"] :is(.t-hero, .t-page, .t-title, .t-sub, .t-card) {
+    font-weight: 700;
+  }
+  html[lang="ar"] .t-hero {
+    font-size: clamp(2.6rem, 6.2vw, 6.1rem);
+    line-height: 1.32;
+  }
+  html[lang="ar"] .t-page {
+    font-size: clamp(2.4rem, 5vw, 4.7rem);
+    line-height: 1.34;
+  }
+  html[lang="ar"] .t-title {
+    line-height: 1.38;
+  }
+  html[lang="ar"] .t-sub {
+    line-height: 1.45;
+  }
+  html[lang="ar"] .t-card {
+    line-height: 1.55;
+  }
+
+  /* Highlighter mark — the lemon stroke behind key words. */
+  .hl {
+    background-color: transparent;
+    color: var(--hl-text, inherit);
+    background-image: linear-gradient(
+      to top,
+      transparent var(--hl-from, 0.08em),
+      var(--hl, var(--color-lemon)) var(--hl-from, 0.08em),
+      var(--hl, var(--color-lemon)) var(--hl-to, 0.42em),
+      transparent var(--hl-to, 0.42em)
+    );
+    padding-inline: 0.08em;
+    margin-inline: -0.08em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* Surface tones. Colour decisions are inherited custom properties,
+     so the nearest tone wins when surfaces are nested (e.g. a charcoal
+     card inside the lemon section). */
+  .tone-dark {
+    --hl: var(--color-gold);
+    --hl-from: 0.1em;
+    --hl-to: 0.2em;
+    --hl-text: var(--color-lemon);
+    --pending-fg: var(--color-lemon);
+    --pending-bg: rgb(255 243 132 / 0.07);
+  }
+  .tone-lemon {
+    --hl: var(--color-gold);
+    --hl-from: 0.08em;
+    --hl-to: 0.42em;
+    --hl-text: inherit;
+    --pending-fg: var(--color-ink);
+    --pending-bg: rgb(255 255 255 / 0.3);
+  }
+  .tone-gold {
+    --hl: var(--color-lemon);
+    --hl-from: 0.08em;
+    --hl-to: 0.42em;
+    --hl-text: inherit;
+    --pending-fg: var(--color-ink);
+    --pending-bg: rgb(255 255 255 / 0.18);
+  }
+
+  /* ---------- Blade buttons (signature button) ----------
+     Two opposite chamfered corners, a capped arrow that rolls over on hover
+     and a sweep fill that travels in the reading direction. */
+
+  .blade {
+    --cut: 12px;
+    --blade-bg: var(--color-gold);
+    --blade-fg: var(--color-ink);
+    --blade-sweep: var(--color-lemon);
+    --blade-sweep-fg: var(--color-ink);
+    --blade-cap-bg: var(--color-lemon);
+    --blade-cap-fg: var(--color-ink);
+    --blade-cap-hover-bg: var(--color-ink);
+    --blade-cap-hover-fg: var(--color-lemon);
+    --blade-h: 3.25rem;
+
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: stretch;
+    min-height: var(--blade-h);
+    background: var(--blade-bg);
+    color: var(--blade-fg);
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    clip-path: polygon(
+      var(--cut) 0,
+      100% 0,
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      0 100%,
+      0 var(--cut)
+    );
+    transition:
+      color 0.45s var(--ease-surgical),
+      translate 0.2s ease;
+  }
+  [dir="rtl"] .blade {
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% 100%,
+      var(--cut) 100%,
+      0 calc(100% - var(--cut))
+    );
+  }
+  .blade::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--blade-sweep);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.55s var(--ease-surgical);
+  }
+  [dir="rtl"] .blade::before {
+    transform-origin: right center;
+  }
+  .blade:hover,
+  .blade:focus-visible {
+    color: var(--blade-sweep-fg);
+  }
+  .blade:hover::before,
+  .blade:focus-visible::before {
+    transform: scaleX(1);
+  }
+  .blade:focus-visible {
+    outline: 2px solid var(--blade-focus, var(--color-ink));
+    outline-offset: -6px;
+  }
+  .blade:active {
+    translate: 0 1px;
+  }
+
+  .blade__label {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding-inline: 1.5rem 1.25rem;
+  }
+  .blade__cap {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--blade-h);
+    background: var(--blade-cap-bg);
+    color: var(--blade-cap-fg);
+    overflow: hidden;
+    transition:
+      background-color 0.45s var(--ease-surgical),
+      color 0.45s var(--ease-surgical);
+  }
+  .blade:hover .blade__cap,
+  .blade:focus-visible .blade__cap {
+    background: var(--blade-cap-hover-bg, var(--blade-cap-bg));
+    color: var(--blade-cap-hover-fg, var(--blade-cap-fg));
+  }
+  .blade__arrow {
+    display: grid;
+    place-items: center;
+    transition: transform 0.5s var(--ease-surgical);
+  }
+  .blade__arrow--next {
+    position: absolute;
+    inset: 0;
+    transform: translateX(calc(var(--dir) * -150%));
+  }
+  .blade:hover .blade__arrow--now,
+  .blade:focus-visible .blade__arrow--now {
+    transform: translateX(calc(var(--dir) * 150%));
+  }
+  .blade:hover .blade__arrow--next,
+  .blade:focus-visible .blade__arrow--next {
+    transform: translateX(0);
+  }
+
+  .blade--sm {
+    --cut: 9px;
+    --blade-h: 2.625rem;
+    font-size: 0.85rem;
+  }
+  .blade--sm .blade__label {
+    padding-inline: 1.1rem 0.9rem;
+  }
+  .blade--lg {
+    --cut: 14px;
+    --blade-h: 3.75rem;
+    font-size: 1.02rem;
+  }
+  .blade--lg .blade__label {
+    padding-inline: 1.9rem 1.5rem;
+  }
+
+  .blade--ink {
+    --blade-bg: var(--color-ink);
+    --blade-fg: var(--color-ivory);
+    --blade-sweep: var(--color-ink-3);
+    --blade-sweep-fg: var(--color-lemon);
+    --blade-cap-bg: var(--color-gold);
+    --blade-cap-fg: var(--color-ink);
+    --blade-cap-hover-bg: var(--color-lemon);
+    --blade-cap-hover-fg: var(--color-ink);
+    --blade-focus: var(--color-lemon);
+  }
+  .blade--lemon {
+    --blade-bg: var(--color-lemon);
+    --blade-fg: var(--color-ink);
+    --blade-sweep: var(--color-ivory);
+    --blade-sweep-fg: var(--color-ink);
+    --blade-cap-bg: var(--color-ink);
+    --blade-cap-fg: var(--color-lemon);
+    --blade-cap-hover-bg: var(--color-gold);
+    --blade-cap-hover-fg: var(--color-ink);
+  }
+
+  /* Outline blades: the hairline is the element's own background showing
+     around an inset surface, so the chamfered corners keep their border. */
+  .blade--outline,
+  .blade--outline-dark {
+    --blade-bg: var(--color-gold-deep);
+    --blade-surface: var(--color-ivory);
+    --blade-fg: var(--color-ink);
+    --blade-sweep: var(--color-lemon);
+    --blade-cap-bg: transparent;
+    --blade-cap-fg: var(--color-gold-deep);
+  }
+  .blade--outline-dark {
+    --blade-bg: var(--color-gold);
+    --blade-surface: var(--color-ink);
+    --blade-fg: var(--color-ivory);
+    --blade-sweep: var(--color-ink-3);
+    --blade-sweep-fg: var(--color-lemon);
+    --blade-cap-fg: var(--color-lemon);
+    --blade-focus: var(--color-lemon);
+  }
+  .blade--outline::after,
+  .blade--outline-dark::after {
+    content: "";
+    position: absolute;
+    inset: 1.5px;
+    z-index: -2;
+    background: var(--blade-surface);
+    clip-path: inherit;
+  }
+  .blade--outline::before,
+  .blade--outline-dark::before {
+    inset: 1.5px;
+    clip-path: inherit;
+  }
+  .blade--outline .blade__cap,
+  .blade--outline-dark .blade__cap {
+    border-inline-start: 1px solid var(--blade-bg);
+  }
+  .blade--outline:hover .blade__cap,
+  .blade--outline:focus-visible .blade__cap,
+  .blade--outline-dark:hover .blade__cap,
+  .blade--outline-dark:focus-visible .blade__cap {
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
+
+  .blade--block {
+    display: flex;
+    width: 100%;
+  }
+
+  /* ---------- Incision link (secondary action) ----------
+     Text followed by a hairline that lengthens into a blade tip. */
+
+  .incision {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-weight: 600;
+    color: inherit;
+    text-decoration: none;
+    padding-block: 0.5rem;
+  }
+  .incision__text {
+    background: linear-gradient(currentColor, currentColor) no-repeat;
+    background-size: 0% 1px;
+    background-position: left 100%;
+    transition: background-size 0.5s var(--ease-surgical);
+  }
+  [dir="rtl"] .incision__text {
+    background-position: right 100%;
+  }
+  .incision__line {
+    position: relative;
+    display: block;
+    flex: none;
+    height: 1.5px;
+    width: 2.75rem;
+    background: var(--incision-line, var(--color-gold));
+    transition: width 0.5s var(--ease-surgical);
+  }
+  .incision__line::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    inset-inline-end: -2px;
+    width: 10px;
+    height: 8px;
+    translate: 0 -50%;
+    background: inherit;
+    clip-path: polygon(0 0, 100% 50%, 0 100%, 25% 50%);
+  }
+  [dir="rtl"] .incision__line::after {
+    clip-path: polygon(100% 0, 0 50%, 100% 100%, 75% 50%);
+  }
+  .incision:hover .incision__line,
+  .incision:focus-visible .incision__line {
+    width: 4.25rem;
+  }
+  .incision:hover .incision__text,
+  .incision:focus-visible .incision__text {
+    background-size: 100% 1px;
+  }
+
+  /* ---------- Pending data chip ---------- */
+
+  .pending {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.18rem 0.6rem 0.22rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: var(--pending-fg, var(--color-gold-deep));
+    background: var(--pending-bg, rgb(255 243 132 / 0.35));
+    border: 1px dashed currentColor;
+  }
+  .pending--dark {
+    --pending-fg: var(--color-lemon);
+    --pending-bg: rgb(255 243 132 / 0.07);
+  }
+
+  /* ---------- Chamfered geometry (logical: mirrors in RTL) ---------- */
+
+  .cut-ts {
+    clip-path: polygon(var(--cut, 24px) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut, 24px));
+  }
+  [dir="rtl"] .cut-ts,
+  .cut-te {
+    clip-path: polygon(0 0, calc(100% - var(--cut, 24px)) 0, 100% var(--cut, 24px), 100% 100%, 0 100%);
+  }
+  [dir="rtl"] .cut-te {
+    clip-path: polygon(var(--cut, 24px) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut, 24px));
+  }
+  .cut-be {
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut, 24px)), calc(100% - var(--cut, 24px)) 100%, 0 100%);
+  }
+  [dir="rtl"] .cut-be,
+  .cut-bs {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, var(--cut, 24px) 100%, 0 calc(100% - var(--cut, 24px)));
+  }
+  [dir="rtl"] .cut-bs {
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut, 24px)), calc(100% - var(--cut, 24px)) 100%, 0 100%);
+  }
+  .cut-blade {
+    clip-path: polygon(
+      var(--cut, 24px) 0,
+      100% 0,
+      100% calc(100% - var(--cut, 24px)),
+      calc(100% - var(--cut, 24px)) 100%,
+      0 100%,
+      0 var(--cut, 24px)
+    );
+  }
+  [dir="rtl"] .cut-blade {
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--cut, 24px)) 0,
+      100% var(--cut, 24px),
+      100% 100%,
+      var(--cut, 24px) 100%,
+      0 calc(100% - var(--cut, 24px))
+    );
+  }
+
+  /* Section edge: the bottom is cut on a gentle incision angle. */
+  .edge-slant {
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--slant, 4vw)), 0 100%);
+  }
+  [dir="rtl"] .edge-slant {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - var(--slant, 4vw)));
+  }
+
+  /* ---------- Background treatments ---------- */
+
+  /* Editorial column rules (six columns, aligned to the container). */
+  .rules {
+    background-image: linear-gradient(to right, var(--rule, rgb(21 18 13 / 0.06)) 1px, transparent 1px);
+    background-size: calc(100% / 6) 100%;
+  }
+
+  /* Film grain for the charcoal surfaces. */
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.09;
+    mix-blend-mode: soft-light;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Brushed-metal hairlines for gold surfaces. */
+  .brushed {
+    background-image: repeating-linear-gradient(
+      135deg,
+      rgb(255 255 255 / 0.07) 0 1px,
+      transparent 1px 10px
+    );
+  }
+
+  /* Gold → lemon, the logo's own gradient. */
+  .bg-logo-gradient {
+    background-image: linear-gradient(160deg, #d09a15 0%, #dfae2e 38%, #f1d667 72%, #fff384 100%);
+  }
+  .text-logo-gradient {
+    background-image: linear-gradient(100deg, #d09a15 0%, #e6bd45 45%, #fff384 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Suture seam: stitches crossing the boundary between two sections. */
+  .suture {
+    height: 32px;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='32' viewBox='0 0 36 32'%3E%3Cpath d='M0 16h36' stroke='black' stroke-width='1.4' stroke-dasharray='5 4'/%3E%3Cpath d='M12.5 5.5l11 21' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E")
+      repeat-x center / 36px 32px;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='32' viewBox='0 0 36 32'%3E%3Cpath d='M0 16h36' stroke='black' stroke-width='1.4' stroke-dasharray='5 4'/%3E%3Cpath d='M12.5 5.5l11 21' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E")
+      repeat-x center / 36px 32px;
+  }
+
+  /* Outlined numerals. */
+  .num-outline {
+    color: transparent;
+    -webkit-text-stroke: 1px var(--outline, currentColor);
+  }
+
+  /* Vertical rail text. */
+  .rail {
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+    font-size: 0.68rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+  }
+  [dir="ltr"] .rail {
+    transform: rotate(180deg);
+  }
+
+  /* ---------- FAQ disclosure ---------- */
+
+  .faq-item summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq-item::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 0.5s var(--ease-surgical),
+      content-visibility 0.5s allow-discrete;
+  }
+  .faq-item[open]::details-content {
+    block-size: auto;
+  }
+
+  /* ---------- Modal (native <dialog>) ----------
+     Desktop: a centred chamfered panel. Phones: a bottom sheet.
+     The page behind is locked while a modal is open. */
+
+  .modal {
+    --modal-width: 74rem;
+    position: fixed;
+    inset: 0;
+    width: min(var(--modal-width), calc(100% - 3rem));
+    max-width: none;
+    height: fit-content;
+    max-height: calc(100dvh - 3rem);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-ink);
+    overflow: visible;
+  }
+  .modal--md {
+    --modal-width: 60rem;
+  }
+  .modal--sm {
+    --modal-width: 46rem;
+  }
+  .modal::backdrop {
+    background: rgb(21 18 13 / 0.76);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  .modal__panel {
+    --cut: 40px;
+    position: relative;
+    max-height: calc(100dvh - 3rem);
+    background: var(--color-ivory);
+    clip-path: polygon(
+      var(--cut) 0,
+      100% 0,
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      0 100%,
+      0 var(--cut)
+    );
+  }
+  [dir="rtl"] .modal__panel {
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% 100%,
+      var(--cut) 100%,
+      0 calc(100% - var(--cut))
+    );
+  }
+  .modal--dark .modal__panel {
+    background: var(--color-ink);
+    color: var(--color-ivory);
+  }
+  .modal__body {
+    max-height: inherit;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .modal__close {
+    position: absolute;
+    inset-block-start: 0.875rem;
+    inset-inline-end: 0.875rem;
+    z-index: 30;
+  }
+
+  @media (max-width: 47.99rem) {
+    .modal {
+      width: 100%;
+      max-height: 94dvh;
+      margin: auto 0 0;
+    }
+    .modal__panel {
+      --cut: 28px;
+      max-height: 94dvh;
+      clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut));
+    }
+    [dir="rtl"] .modal__panel {
+      clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+    }
+  }
+}
+
+/* Lock the page behind an open modal. The gutter keeps the layout from shifting. */
+html {
+  scrollbar-gutter: stable;
+}
+html:has(.modal[open]) {
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   Motion
+   ========================================================================== */
+
+@keyframes ring-draw {
+  from {
+    stroke-dashoffset: var(--len, 1000);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The panel swings up out of the page, and falls back on closing */
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: perspective(1500px) translate3d(0, 90px, -420px) rotateX(38deg);
+  }
+  55% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1500px) translate3d(0, 0, 0) rotateX(0deg);
+  }
+}
+@keyframes modal-out {
+  from {
+    transform: perspective(1500px) translate3d(0, 0, 0) rotateX(0deg);
+  }
+  to {
+    opacity: 0;
+    transform: perspective(1500px) translate3d(0, 50px, -260px) rotateX(-16deg);
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes backdrop-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Modal open/close. The close duration matches EXIT_MS in components/ui/modal.tsx. */
+.modal[open] {
+  animation: modal-in 0.7s var(--ease-surgical) backwards;
+}
+.modal[open]::backdrop {
+  animation: backdrop-in 0.4s ease both;
+}
+.modal[open][data-closing] {
+  animation: modal-out 0.26s ease-in both;
+}
+.modal[open][data-closing]::backdrop {
+  animation: backdrop-out 0.26s ease-in both;
+}
+@media (max-width: 47.99rem) {
+  .modal[open] {
+    animation-name: sheet-in;
+  }
+  .modal[open][data-closing] {
+    animation-name: sheet-out;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .anim-ring {
+    stroke-dasharray: var(--len, 1000);
+    animation: ring-draw 1.8s var(--ease-surgical) 0.25s both;
+  }
+  .anim-fade {
+    animation: fade-up 0.9s var(--ease-surgical) both;
+    animation-delay: var(--delay, 0s);
+  }
+
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+    .draw-x {
+      transform-origin: left center;
+      animation: grow-x linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 45%;
+    }
+    [dir="rtl"] .draw-x {
+      transform-origin: right center;
+    }
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    transform-origin: left center;
+    animation: grow-x linear both;
+    animation-timeline: scroll(root);
+  }
+  [dir="rtl"] .scroll-progress {
+    transform-origin: right center;
+  }
+}
+@supports not (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: none;
+  }
+}

@@ -1,0 +1,228 @@
+/* ==========================================================================
+   Hero — the full-width cover photo and the contact panel standing on it
+   ========================================================================== */
+
+@layer components {
+  /* ---------- Cover photo ---------- */
+
+  /* Phones: the photo fills the screen edge to edge and melts into the charcoal,
+     so the copy below it stays readable. Large screens: it fills the whole hero. */
+  .cover {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 74svh;
+    z-index: -10;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .cover__photo {
+    position: absolute;
+    inset: 0;
+  }
+  /* One warm grade for every photo, so colour and black-and-white pictures belong together */
+  .cover__photo img {
+    filter: sepia(0.22) saturate(0.86) contrast(1.05) brightness(var(--exposure, 0.92));
+  }
+  .cover__shade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to bottom, rgb(21 18 13 / 0.84), rgb(21 18 13 / 0.6) 4.5rem, transparent 10rem),
+      linear-gradient(to bottom, transparent 16%, rgb(21 18 13 / 0.66) 43%, rgb(21 18 13 / 0.84) 66%, var(--color-ink) 98%);
+  }
+  @media (min-width: 64rem) {
+    .cover {
+      inset: 0;
+      height: auto;
+    }
+    /* The photo is drawn taller than the hero, so it can drift while scrolling */
+    .cover__photo {
+      inset: -4% 0 -2%;
+    }
+    .cover__shade {
+      background:
+        linear-gradient(to bottom, rgb(21 18 13 / 0.88), rgb(21 18 13 / 0.6) 5rem, transparent 12rem),
+        linear-gradient(to top, rgb(21 18 13 / 0.8), transparent 46%),
+        linear-gradient(
+          to right,
+          rgb(21 18 13 / 0.86),
+          rgb(21 18 13 / 0.8) 36%,
+          rgb(21 18 13 / 0.46) 58%,
+          transparent 84%
+        );
+    }
+    [dir="rtl"] .cover__shade {
+      background:
+        linear-gradient(to bottom, rgb(21 18 13 / 0.88), rgb(21 18 13 / 0.6) 5rem, transparent 12rem),
+        linear-gradient(to top, rgb(21 18 13 / 0.8), transparent 46%),
+        linear-gradient(
+          to left,
+          rgb(21 18 13 / 0.86),
+          rgb(21 18 13 / 0.8) 36%,
+          rgb(21 18 13 / 0.46) 58%,
+          transparent 84%
+        );
+    }
+  }
+
+  /* ---------- Contact panel ---------- */
+
+  /* Seen from far away: the panel is wide, and a near eye would bend the cubes at its ends */
+  .dock .slab {
+    perspective: 2600px;
+  }
+  /* Eleven digits always fit their slot: one column on phones, two from tablets up */
+  .dock {
+    --flap-w: min(1.25rem, calc((100vw - 192px) / 11.8));
+  }
+  @media (min-width: 48rem) {
+    .dock {
+      --flap-w: min(1.25rem, calc((50vw - 192px) / 11.8));
+    }
+  }
+  @media (min-width: 80rem) {
+    .dock {
+      --flap-w: 1rem;
+    }
+  }
+  @media (min-width: 90rem) {
+    .dock {
+      --flap-w: 1.25rem;
+    }
+  }
+  .dock .pending {
+    --pending-fg: var(--color-ink);
+    --pending-bg: rgb(255 253 243 / 0.45);
+  }
+
+  /* A key: one number or network. It is active on its own, not with its neighbours. */
+  .key {
+    transition: --lift 0.7s var(--ease-surgical);
+  }
+  @media (hover: hover) {
+    .key:hover {
+      --lift: 1;
+    }
+  }
+  .key:focus-visible,
+  .key:active {
+    --lift: 1;
+  }
+
+  /* The slot the number sits in: cut into the panel, lit along its lower edge */
+  .slot {
+    display: flex;
+    align-items: center;
+    background: linear-gradient(to bottom, #050403, var(--color-ink) 45%);
+    box-shadow:
+      inset 0 5px 8px -2px rgb(0 0 0 / 0.9),
+      0 1px 0 rgb(255 253 224 / 0.75);
+  }
+
+  /* One digit on a split-flap board */
+  .flaps {
+    display: flex;
+    gap: 2px;
+    direction: ltr;
+  }
+  .flap {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--flap-w, 1.25rem);
+    height: calc(var(--flap-w, 1.25rem) * 1.5);
+    border-radius: 2px;
+    font-family: var(--font-readex), ui-sans-serif, sans-serif;
+    font-size: calc(var(--flap-w, 1.25rem) * 0.88);
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-lemon);
+    background: linear-gradient(to bottom, #3a3224, #2d271d 49%, #0a0805 49% 52%, #241f17 52%, #1b1710);
+    transform-origin: 50% 0;
+    backface-visibility: hidden;
+  }
+  .flap--blank {
+    color: rgb(255 243 132 / 0.5);
+  }
+  .flap--gap {
+    width: calc(var(--flap-w, 1.25rem) * 0.3);
+    background: none;
+  }
+}
+
+@keyframes cover-settle {
+  from {
+    scale: 1.12;
+  }
+  to {
+    scale: 1;
+  }
+}
+@keyframes cover-drift {
+  to {
+    transform: translateY(9%);
+  }
+}
+/* Two copies: switching the name on hover plays the flip again */
+@keyframes flap-in {
+  from {
+    transform: perspective(120px) rotateX(-92deg);
+  }
+  60% {
+    transform: perspective(120px) rotateX(14deg);
+  }
+  to {
+    transform: perspective(120px) rotateX(0deg);
+  }
+}
+@keyframes flap-again {
+  from {
+    transform: perspective(120px) rotateX(-92deg);
+  }
+  60% {
+    transform: perspective(120px) rotateX(14deg);
+  }
+  to {
+    transform: perspective(120px) rotateX(0deg);
+  }
+}
+@keyframes dock-in {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) translateY(70px) rotateX(-38deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1200px) translateY(0) rotateX(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cover__photo {
+    animation: cover-settle 2.6s var(--ease-surgical) both;
+  }
+  .dock {
+    animation: dock-in 1.1s var(--ease-surgical) 0.25s both;
+  }
+  .flap {
+    animation: flap-in 0.55s var(--ease-surgical) both;
+    animation-delay: calc(0.7s + var(--i, 0) * 55ms);
+  }
+  @media (hover: hover) {
+    .key:hover .flap {
+      animation-name: flap-again;
+      animation-delay: calc(var(--i, 0) * 28ms);
+    }
+    /* Scrolling away: the photo sinks slower than the page */
+    @supports (animation-timeline: scroll()) {
+      .cover__photo {
+        animation:
+          cover-settle 2.6s var(--ease-surgical) both,
+          cover-drift linear both;
+        animation-timeline: auto, scroll(root);
+        animation-range: normal, 0px 100vh;
+      }
+    }
+  }
+}

@@ -1,0 +1,732 @@
+/* ==========================================================================
+   Depth — the 3D system behind every card
+   --------------------------------------------------------------------------
+   A "slab" is a real box: a front face, solid side walls and chamfer walls.
+   The card itself is the object; nothing else stands behind it.
+
+   At rest the front face is not rotated, so its text stays sharp. The depth
+   shows because the viewer's eye (perspective-origin) sits off to the side,
+   towards the middle of the page. Scrolling moves the eye up or down: that is
+   a shear along Z on .slab__eye, which leaves the front face untouched and
+   runs on the compositor, so it stays smooth on phones.
+
+   Inputs, all inherited custom properties:
+     --side   where the page centre is, seen from the card: 1 towards the
+              inline end, -1 towards the inline start (set by .stage-*)
+     --lift   0 at rest, 1 when the card is active (hover, focus; on touch
+              screens, the card in the middle of the screen)
+     --tx/ty  pointer position over the card, -1 to 1
+   components/motion/depth-controller.tsx sets --tx/--ty and the touch --lift.
+
+   Note: overflow, clip-path, filter, opacity or isolation on .slab__rig,
+   .slab__front or .slab__content would flatten the 3D. Put them on a leaf.
+   ========================================================================== */
+
+@property --lift {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --press {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --tx {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --ty {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --fold {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@layer components {
+  /* ---------- Interaction root ---------- */
+
+  .depth {
+    transition:
+      --lift 0.75s var(--ease-surgical),
+      --press 0.18s ease-out;
+  }
+  .depth:active {
+    --press: 1;
+  }
+  @media (hover: hover) {
+    .depth:hover {
+      --lift: 1;
+    }
+  }
+  .depth:has(:focus-visible) {
+    --lift: 1;
+  }
+
+  /* ---------- Where each card stands relative to the page centre ---------- */
+
+  .stage-1 > * {
+    --side: 0.7;
+  }
+  .stage-2 > *,
+  .stage-3 > *,
+  .stage-4 > * {
+    --side: 0.7;
+  }
+  @media (min-width: 40rem) {
+    .stage-2 > :nth-child(even),
+    .stage-3 > :nth-child(even),
+    .stage-4 > :nth-child(even) {
+      --side: -0.7;
+    }
+  }
+  @media (min-width: 64rem) {
+    .stage-3 > :nth-child(3n + 1),
+    .stage-4 > :nth-child(4n + 1) {
+      --side: 1;
+    }
+    .stage-3 > :nth-child(3n + 2) {
+      --side: 0.55;
+    }
+    .stage-3 > :nth-child(3n),
+    .stage-4 > :nth-child(4n) {
+      --side: -1;
+    }
+    .stage-4 > :nth-child(4n + 2) {
+      --side: 0.55;
+    }
+    .stage-4 > :nth-child(4n + 3) {
+      --side: -0.55;
+    }
+  }
+
+  /* ---------- The slab ---------- */
+
+  .slab {
+    --cut: 28px;
+    --c-ts: 0px;
+    --c-te: 0px;
+    --c-be: 0px;
+    --c-bs: 0px;
+    --depth: 62px;
+    --tilt: 8;
+    --rise: 18px;
+    /* Sets the whole slab back, so raised text lands exactly on the screen plane and stays sharp */
+    --base: 0px;
+    /* The eye stands a fixed distance outside the card, so walls look equally thick at any width.
+       It moves in front of a card as that card becomes active, which keeps raised parts in place. */
+    --eye-x: calc(50% + var(--dir) * var(--side, 0.7) * (50% + var(--eye-d)) * (1 - var(--lift) * 0.6));
+    --eye-d: 220px;
+
+    position: relative;
+    height: 100%;
+    perspective: 900px;
+    perspective-origin: var(--eye-x) 50%;
+  }
+  @media (min-width: 64rem) {
+    .slab {
+      --eye-d: 300px;
+    }
+  }
+  .slab.tone-dark,
+  .slab--dark-bg {
+    --glare: 0.16;
+  }
+  .slab--blade {
+    --c-ts: var(--cut);
+    --c-be: var(--cut);
+  }
+  .slab--ts {
+    --c-ts: var(--cut);
+  }
+  .slab--te {
+    --c-te: var(--cut);
+  }
+  .slab--be {
+    --c-be: var(--cut);
+  }
+  .slab--bs {
+    --c-bs: var(--cut);
+  }
+
+  /* Logical corners → physical corners */
+  .slab {
+    --tl: var(--c-ts);
+    --tr: var(--c-te);
+    --br: var(--c-be);
+    --bl: var(--c-bs);
+    --slab-shape: polygon(
+      var(--tl) 0,
+      calc(100% - var(--tr)) 0,
+      100% var(--tr),
+      100% calc(100% - var(--br)),
+      calc(100% - var(--br)) 100%,
+      var(--bl) 100%,
+      0 calc(100% - var(--bl)),
+      0 var(--tl)
+    );
+  }
+  [dir="rtl"] .slab {
+    --tl: var(--c-te);
+    --tr: var(--c-ts);
+    --br: var(--c-bs);
+    --bl: var(--c-be);
+  }
+
+  .slab__eye {
+    height: 100%;
+    transform-style: preserve-3d;
+    transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0.3, 1, 0, 0, 0, 0, 1);
+  }
+  .slab__rig {
+    position: relative;
+    height: 100%;
+    transform-style: preserve-3d;
+    transform-origin: 50% 50% calc(var(--depth) / -2);
+    transform: translateZ(calc(var(--lift) * var(--rise) - var(--press) * 34px - var(--base)))
+      rotateX(calc(var(--ty) * var(--tilt) * -1deg)) rotateY(calc(var(--tx) * var(--tilt) * 1deg));
+  }
+  .slab__front,
+  .slab__content {
+    position: relative;
+    height: 100%;
+    transform-style: preserve-3d;
+  }
+  .slab__content {
+    display: flex;
+    flex-direction: column;
+  }
+  .slab__face {
+    position: absolute;
+    inset: 0;
+    clip-path: var(--slab-shape);
+    transform: translateZ(-1px);
+  }
+  /* The face's machined edge: light catches the top, shade gathers at the bottom */
+  .slab__face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow:
+      inset 0 2px 0 rgb(255 255 255 / var(--rim, 0.55)),
+      inset 0 -2px 0 rgb(21 18 13 / 0.14);
+  }
+  .slab.tone-dark {
+    --rim: 0.16;
+  }
+  /* Light sliding over the face, following the pointer */
+  .slab__glare {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    clip-path: var(--slab-shape);
+    transform: translateZ(-0.5px);
+    opacity: calc(var(--lift) * var(--glare, 0.55));
+    background: radial-gradient(
+      60% 50% at calc(50% + var(--tx) * 50%) calc(50% + var(--ty) * 50%),
+      rgb(255 250 210 / 0.75),
+      transparent 72%
+    );
+  }
+  /* Full-size click target; stays flat so the hit area never moves */
+  .slab__hit {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    cursor: pointer;
+  }
+
+  /* Walls fold back from each edge of the face */
+  .slab__wall,
+  .slab__bevel {
+    position: absolute;
+    pointer-events: none;
+  }
+  .slab__wall--t {
+    top: 0;
+    left: var(--tl);
+    right: var(--tr);
+    height: var(--depth);
+    transform-origin: 50% 0;
+    transform: rotateX(-90deg);
+    background: var(--w-t);
+  }
+  .slab__wall--b {
+    bottom: 0;
+    left: var(--bl);
+    right: var(--br);
+    height: var(--depth);
+    transform-origin: 50% 100%;
+    transform: rotateX(90deg);
+    background: var(--w-b);
+  }
+  .slab__wall--l {
+    left: 0;
+    top: var(--tl);
+    bottom: var(--bl);
+    width: var(--depth);
+    transform-origin: 0 50%;
+    transform: rotateY(90deg);
+    background: var(--w-l);
+  }
+  .slab__wall--r {
+    right: 0;
+    top: var(--tr);
+    bottom: var(--br);
+    width: var(--depth);
+    transform-origin: 100% 50%;
+    transform: rotateY(-90deg);
+    background: var(--w-r);
+  }
+  .slab__bevel {
+    height: var(--depth);
+    transform-origin: 0 0;
+    background: var(--w-c);
+  }
+  .slab__bevel--ts,
+  [dir="rtl"] .slab__bevel--te {
+    left: 0;
+    top: var(--tl);
+    width: calc(var(--tl) * 1.4143);
+    transform: rotateZ(-45deg) rotateX(-90deg);
+  }
+  .slab__bevel--te,
+  [dir="rtl"] .slab__bevel--ts {
+    left: calc(100% - var(--tr));
+    top: 0;
+    width: calc(var(--tr) * 1.4143);
+    transform: rotateZ(45deg) rotateX(-90deg);
+  }
+  .slab__bevel--be,
+  [dir="rtl"] .slab__bevel--bs {
+    left: calc(100% - var(--br));
+    top: 100%;
+    width: calc(var(--br) * 1.4143);
+    transform: rotateZ(-45deg) rotateX(-90deg);
+  }
+  .slab__bevel--bs,
+  [dir="rtl"] .slab__bevel--be {
+    left: 0;
+    top: calc(100% - var(--bl));
+    width: calc(var(--bl) * 1.4143);
+    transform: rotateZ(45deg) rotateX(-90deg);
+  }
+
+  /* ---------- Materials (lit from above) ---------- */
+
+  .slab--gild {
+    --w-t: linear-gradient(to bottom, #fff7b8, #e9c95a);
+    --w-b: linear-gradient(to top, #9a6f0d, #5f4407);
+    --w-l: linear-gradient(to right, #e2b233, #a87a0f);
+    --w-r: linear-gradient(to left, #e2b233, #a87a0f);
+    --w-c: linear-gradient(to bottom, #f6dc6f, #c8951c);
+  }
+  .slab--ink {
+    --w-t: linear-gradient(to bottom, #d09a15 0 1.5px, #5a4e39 1.5px, #3a3224);
+    --w-b: linear-gradient(to top, #8a640c 0 1.5px, #15120d 1.5px, #0a0805);
+    --w-l: linear-gradient(to right, #d09a15 0 1.5px, #3a3224 1.5px, #1e1a13);
+    --w-r: linear-gradient(to left, #d09a15 0 1.5px, #3a3224 1.5px, #1e1a13);
+    --w-c: linear-gradient(to bottom, #fff384 0 1.5px, #d09a15 1.5px, #8a640c);
+  }
+  .slab--lemon {
+    --w-t: linear-gradient(to bottom, #fffde0, #f3e272);
+    --w-b: linear-gradient(to top, #a88f1e, #75620f);
+    --w-l: linear-gradient(to right, #e6d14e, #bfa52a);
+    --w-r: linear-gradient(to left, #e6d14e, #bfa52a);
+    --w-c: linear-gradient(to bottom, #f6e76f, #cdb233);
+  }
+  .slab--bone {
+    --w-t: linear-gradient(to bottom, #ffffff, #e9dfc4);
+    --w-b: linear-gradient(to top, #a59771, #7c7053);
+    --w-l: linear-gradient(to right, #dccfab, #b6a77f);
+    --w-r: linear-gradient(to left, #dccfab, #b6a77f);
+    --w-c: linear-gradient(to bottom, #e2b233, #a87a0f);
+  }
+  /* A page block: sheet edges on three sides, a bound spine on the start side */
+  .slab--paper {
+    --sheet: #fffdf3 0 2px, #cfc19a 2px 3px;
+    --spine: linear-gradient(to right, #3a3224, #15120d);
+    --w-t: repeating-linear-gradient(to bottom, var(--sheet));
+    --w-b: repeating-linear-gradient(to top, #e6dbbb 0 2px, #a8996f 2px 3px);
+    --w-l: var(--spine);
+    --w-r: repeating-linear-gradient(to left, #f6efd9 0 2px, #bfb086 2px 3px);
+    --w-c: repeating-linear-gradient(to bottom, #f6efd9 0 2px, #bfb086 2px 3px);
+  }
+  [dir="rtl"] .slab--paper {
+    --w-l: repeating-linear-gradient(to right, #f6efd9 0 2px, #bfb086 2px 3px);
+    --w-r: var(--spine);
+  }
+
+  /* ---------- Its shadow on the page ---------- */
+
+  .slab__cast {
+    position: absolute;
+    inset: 48% -4% -11%;
+    pointer-events: none;
+    /* A painted gradient; a blur filter here would be recomputed on every frame */
+    background: radial-gradient(closest-side, rgb(21 18 13 / 0.46), rgb(21 18 13 / 0.3) 58%, transparent);
+    transform: translate3d(0, 26px, calc(-1 * var(--depth) - 40px));
+  }
+  .slab--dark-bg .slab__cast {
+    background: radial-gradient(closest-side, rgb(0 0 0 / 0.85), rgb(0 0 0 / 0.6) 55%, transparent);
+  }
+
+  /* ---------- Floating parts ---------- */
+
+  .t3d {
+    transform-style: preserve-3d;
+  }
+  /* --z: height at rest. --zl: extra height when the card is active. */
+  .float {
+    transform: translateZ(calc(var(--z, 30px) + var(--lift) * var(--zl, 40px)));
+  }
+  /* Flat (sharp) at rest, rises when the card is active */
+  .rise {
+    transform: translateZ(calc(var(--lift) * var(--zl, 10px)));
+  }
+  .float-shadow {
+    box-shadow: 0 16px 18px -10px rgb(21 18 13 / 0.6);
+  }
+  @media (hover: hover) {
+    .float-shadow {
+      box-shadow: none;
+    }
+    .float-shadow,
+    .art-shadow {
+      filter: drop-shadow(0 12px 10px rgb(21 18 13 / 0.42));
+    }
+  }
+  /* Phones draw fewer layers; every card keeps its full thickness. */
+  @media (hover: none) {
+    .slab__glare,
+    .slab__cast,
+    .halo__slice:nth-child(even) {
+      display: none;
+    }
+    /* Half the slices, set closer, so the ring still reads as solid */
+    .halo {
+      --step: 0.006;
+    }
+  }
+  /* A photo behind the face: moves against the pointer */
+  .slab__pic {
+    scale: 1.14;
+    translate: calc(var(--tx) * -3.2%) calc(var(--ty) * -3.2%);
+  }
+
+  /* Numerals cut from solid gold: the extrusion leans towards the page centre */
+  .num-3d {
+    --e: calc(var(--dir, 1) * var(--side, 0.7) * 1px);
+    --e1: #a87a0f;
+    --e2: #6f500a;
+    color: var(--num-face, var(--color-lemon));
+    text-shadow:
+      calc(var(--e) * 1) 0.7px 0 var(--e1),
+      calc(var(--e) * 2) 1.4px 0 var(--e1),
+      calc(var(--e) * 3) 2.1px 0 var(--e1),
+      calc(var(--e) * 4) 2.8px 0 var(--e1),
+      calc(var(--e) * 5) 3.5px 0 var(--e2),
+      calc(var(--e) * 6) 7px 10px rgb(21 18 13 / 0.4);
+  }
+
+  /* ---------- Cube (arrow or icon) ---------- */
+
+  .cube {
+    --s: 3rem;
+    --h: calc(var(--s) / 2);
+    position: relative;
+    width: var(--s);
+    height: var(--s);
+    transform-style: preserve-3d;
+    /* Rests turned slightly, so three of its sides are visible */
+    transform: translateZ(calc(var(--z, 4px) + var(--lift) * var(--zl, 14px)))
+      rotateY(calc(var(--dir) * var(--side, 0.7) * (1 - var(--lift)) * 26deg))
+      rotateX(calc(-16deg * (1 - var(--lift)) + var(--lift) * 90deg));
+  }
+  .cube__side {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+  .cube__side--front {
+    transform: translateZ(var(--h));
+    background: var(--cube-front, var(--color-ink));
+    color: var(--cube-front-fg, var(--color-lemon));
+  }
+  .cube__side--next {
+    transform: rotateX(-90deg) translateZ(var(--h));
+    background: var(--cube-next, var(--color-lemon));
+    color: var(--cube-next-fg, var(--color-ink));
+  }
+  .cube__side--top {
+    transform: rotateX(90deg) translateZ(var(--h));
+    background: var(--cube-top, #e7c257);
+  }
+  .cube__side--l {
+    transform: rotateY(-90deg) translateZ(var(--h));
+    background: var(--cube-edge, #b5830f);
+  }
+  .cube__side--r {
+    transform: rotateY(90deg) translateZ(var(--h));
+    background: var(--cube-edge, #b5830f);
+  }
+
+  /* ---------- Folding screen (care pathway) ---------- */
+
+  .screen > * {
+    --side: 0.7;
+  }
+  @media (min-width: 64rem) {
+    .screen {
+      --fold: 17deg;
+      perspective: 1700px;
+      perspective-origin: 50% 40%;
+      transform-style: flat;
+    }
+    .screen .slab__eye {
+      transform: none;
+    }
+    .screen > *,
+    .screen figure,
+    .screen .slab {
+      transform-style: preserve-3d;
+    }
+    .screen .slab {
+      --depth: 22px;
+      perspective: none;
+      transform: translateX(calc(var(--dir) * var(--slide, 0) * (1 - cos(var(--fold))) * 100%))
+        translateZ(calc(var(--lift) * 46px)) rotateY(calc(var(--dir) * var(--fold)));
+      transform-origin: 0 50%;
+    }
+    [dir="rtl"] .screen .slab {
+      transform-origin: 100% 50%;
+    }
+    .screen > :nth-child(even) .slab {
+      transform: translateX(calc(var(--dir) * var(--slide, 0) * (1 - cos(var(--fold))) * 100%))
+        translateZ(calc(var(--lift) * 46px)) rotateY(calc(var(--dir) * var(--fold) * -1));
+      transform-origin: 100% 50%;
+    }
+    [dir="rtl"] .screen > :nth-child(even) .slab {
+      transform-origin: 0 50%;
+    }
+    /* Panels stay joined at every angle: the outer ones slide in as it folds */
+    .screen > :nth-child(1) {
+      --slide: 2;
+    }
+    .screen > :nth-child(4) {
+      --slide: -2;
+    }
+  }
+
+  /* ---------- Halo: the logo's head and ring as solid objects ---------- */
+
+  .halo {
+    --size: 22rem;
+    position: absolute;
+    width: var(--size);
+    height: var(--size);
+    pointer-events: none;
+    perspective: 1100px;
+  }
+  .halo__stage,
+  .halo__orbit,
+  .halo__ring {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+  }
+  .halo__ring {
+    transform: rotateZ(-18deg) rotateX(64deg);
+  }
+  .halo__slice {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: calc(var(--size) * 0.045) solid var(--slice);
+    transform: translateZ(calc((var(--i) - 4) * var(--size) * var(--step, 0.011)));
+  }
+  .halo__ball {
+    position: absolute;
+    inset: 24%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 26%, #fffbd0 0%, #fff384 12%, #e7c257 34%, #d09a15 58%, #7d5a0a 88%, #a87a0f 100%);
+  }
+}
+
+/* ==========================================================================
+   Depth — motion
+   ========================================================================== */
+
+/* Third column of the matrix: how far a point slides per pixel of depth (x, y) */
+@keyframes eye-block {
+  from {
+    transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0.62, 1, 0, 0, 0, 0, 1);
+  }
+  to {
+    transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, -0.62, 1, 0, 0, 0, 0, 1);
+  }
+}
+@keyframes eye-inline {
+  from {
+    transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, calc(var(--dir) * 0.8), 0.2, 1, 0, 0, 0, 0, 1);
+  }
+  to {
+    transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, calc(var(--dir) * -0.8), 0.2, 1, 0, 0, 0, 0, 1);
+  }
+}
+/* Cards rise from lying flat to standing */
+@keyframes stand-up {
+  from {
+    rotate: x 58deg;
+    translate: 0 70px -240px;
+  }
+  to {
+    rotate: x 0deg;
+    translate: 0 0 0;
+  }
+}
+@keyframes slab-show {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes unfold {
+  from {
+    --fold: 66deg;
+  }
+  to {
+    --fold: 17deg;
+  }
+}
+/* Filtering deals the cards again */
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: perspective(1100px) translate3d(calc(var(--dir) * -60px), 40px, -260px) rotateY(calc(var(--dir) * 72deg));
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1100px) translate3d(0, 0, 0) rotateY(0deg);
+  }
+}
+@keyframes halo-spin {
+  from {
+    transform: rotateZ(-18deg) rotateX(64deg) rotateY(-9deg);
+  }
+  50% {
+    transform: rotateZ(-10deg) rotateX(72deg) rotateY(9deg);
+  }
+  to {
+    transform: rotateZ(-18deg) rotateX(64deg) rotateY(-9deg);
+  }
+}
+@keyframes halo-scroll {
+  from {
+    transform: rotateX(-46deg) rotateY(-24deg);
+  }
+  to {
+    transform: rotateX(40deg) rotateY(30deg);
+  }
+}
+@keyframes lens-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .anim-deal {
+    animation: deal 0.85s var(--ease-surgical) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+  .halo__ring {
+    animation: halo-spin 14s ease-in-out infinite;
+  }
+  .lens-turn {
+    animation: lens-turn 16s linear infinite;
+  }
+  /* No endless idle motion on phones: it costs battery and frames */
+  @media (hover: none) {
+    .halo__ring,
+    .lens-turn {
+      animation: none;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    .slab {
+      animation: slab-show linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 16%;
+    }
+    .slab__eye {
+      animation: eye-block linear both;
+      animation-timeline: view();
+    }
+    .slab__rig {
+      animation: stand-up var(--ease-surgical) both;
+      animation-timeline: view();
+      /* A fixed distance: tall cards must be upright by the time they are read */
+      animation-range: cover 0px cover 420px;
+    }
+    .halo__orbit {
+      animation: halo-scroll linear both;
+      animation-timeline: view();
+    }
+
+    /* Heroes: already standing, seen slightly from above */
+    .slab--still,
+    .slab--still .slab__eye,
+    .slab--still .slab__rig {
+      animation: none;
+    }
+
+    /* Swipe rows: the eye follows the horizontal swipe instead */
+    @media (max-width: 39.99rem) {
+      .stage-row .slab {
+        --side: 0;
+        animation: none;
+      }
+      .stage-row .slab__eye {
+        animation: eye-inline linear both;
+        animation-timeline: view(inline);
+      }
+      .stage-row .slab__rig {
+        animation: none;
+      }
+    }
+
+    @media (min-width: 64rem) {
+      .screen {
+        animation: unfold linear both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 52%;
+      }
+      .screen .slab,
+      .screen .slab__eye,
+      .screen .slab__rig {
+        animation: none;
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .depth {
+    --lift: 0 !important;
+    --press: 0 !important;
+  }
+}
