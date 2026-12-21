@@ -6,6 +6,7 @@ import { useState } from "react";
 import { ScopeLens } from "@/components/brand/scope-lens";
 import { Pending } from "@/components/ui/pending";
 import { cn } from "@/lib/cn";
+import type { Picture } from "@/lib/images";
 import { parseVideo } from "@/lib/video";
 import { VideoPlayer } from "./video-player";
 
@@ -17,6 +18,8 @@ type Props = {
   playLabel: string;
   /** Label shown while the slot is empty. */
   plannedLabel: string;
+  /** Cover photo. A YouTube video without one shows its own thumbnail. */
+  cover?: Picture;
   /** Small tag in the frame's top corner. */
   tag?: string;
   sizes: string;
@@ -28,11 +31,38 @@ type Props = {
 /**
  * Inline 9:16 video frame (patient stories). Loads the player only after a
  * click; a horizontal video plays letterboxed at 16:9 inside the frame rather
- * than being cropped. An empty slot shows the scope lens and a status chip.
+ * than being cropped. A slot without a video shows its cover, or the scope lens,
+ * with a status chip; it is not clickable.
  */
-export function VideoFrame({ src, orientation, title, playLabel, plannedLabel, tag, sizes, surface = "bg-ink", className }: Props) {
+export function VideoFrame({ src, orientation, title, playLabel, plannedLabel, cover, tag, sizes, surface = "bg-ink", className }: Props) {
   const [playing, setPlaying] = useState(false);
   const source = parseVideo(src, orientation);
+
+  const coverImage = cover && (
+    <span aria-hidden className="absolute inset-0 -z-10">
+      <Image
+        src={cover.src}
+        alt=""
+        fill
+        placeholder="blur"
+        sizes={sizes}
+        className="slab__pic object-cover"
+        style={{ objectPosition: cover.position }}
+      />
+      <span className="absolute inset-0 bg-linear-to-t from-ink/90 via-ink/20 to-ink/45" />
+    </span>
+  );
+  const lens = (
+    <span aria-hidden className="relative grid size-16 place-items-center sm:size-[4.5rem]">
+      <svg viewBox="0 0 100 100" className="lens-turn absolute -inset-[34%]">
+        <circle cx="50" cy="50" r="46" fill="none" strokeWidth="1.4" strokeDasharray="2 5.2" className="stroke-lemon" />
+        <circle cx="50" cy="50" r="40" fill="none" strokeWidth="0.8" className="stroke-lemon/50" />
+      </svg>
+      <span className="absolute inset-0 grid place-items-center rounded-full bg-[radial-gradient(circle_at_34%_26%,#fff384,#e7c257_34%,#d09a15_70%,#a87a0f)] text-ink shadow-[0_14px_26px_rgb(0_0_0/0.45)]">
+        <Play className="size-[38%] translate-x-[6%] fill-current rtl:-scale-x-100" strokeWidth={1.5} />
+      </span>
+    </span>
+  );
 
   return (
     <div
@@ -52,7 +82,8 @@ export function VideoFrame({ src, orientation, title, playLabel, plannedLabel, t
           aria-label={`${playLabel}: ${title}`}
           className="group/play absolute inset-0 grid place-items-center"
         >
-          {source.kind === "youtube" && (
+          {coverImage}
+          {!cover && source.kind === "youtube" && (
             <Image
               src={`https://i.ytimg.com/vi/${source.id}/hqdefault.jpg`}
               alt=""
@@ -61,10 +92,14 @@ export function VideoFrame({ src, orientation, title, playLabel, plannedLabel, t
               className="-z-10 object-cover opacity-80 transition-opacity duration-500 group-hover/play:opacity-100"
             />
           )}
-          <span className="grid size-16 place-items-center rounded-full bg-gold text-ink shadow-[0_10px_30px_rgb(0_0_0/0.35)] ring-1 ring-lemon/80 ring-offset-[6px] ring-offset-transparent transition-colors duration-300 group-hover/play:bg-lemon">
-            <Play aria-hidden className="size-6 translate-x-0.5 fill-current rtl:-scale-x-100" strokeWidth={1.5} />
-          </span>
+          {lens}
         </button>
+      ) : cover ? (
+        <>
+          {coverImage}
+          {lens}
+          <Pending label={plannedLabel} className="absolute start-3 bottom-3 text-[0.68rem] sm:start-4 sm:bottom-4 sm:text-[0.7rem]" />
+        </>
       ) : (
         <>
           <div aria-hidden className="absolute inset-0 -z-10">

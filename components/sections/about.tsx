@@ -63,7 +63,7 @@ export function About({ locale, t, index, variant }: Props) {
           </div>
         </div>
 
-        {variant === "summary" ? <Dossier locale={locale} t={t} /> : <ProfileLens t={t} />}
+        {variant === "summary" ? <Dossier locale={locale} t={t} /> : <ProfileLens locale={locale} t={t} />}
       </div>
     </section>
   );
@@ -139,7 +139,7 @@ function Dossier({ locale, t }: Pick<Props, "locale" | "t">) {
 }
 
 /** Portrait inside the scope lens, set on a gold slab. */
-function ProfileLens({ t }: Pick<Props, "t">) {
+function ProfileLens({ locale, t }: Pick<Props, "locale" | "t">) {
   return (
     <div className="reveal relative lg:col-span-5">
       <div className="relative mx-auto aspect-square w-full max-w-[24rem] lg:max-w-[28rem]">
@@ -150,10 +150,10 @@ function ProfileLens({ t }: Pick<Props, "t">) {
         <div className="absolute start-0 top-[7%] w-[86%]">
           <ScopeLens>
             <Portrait
+              locale={locale}
               alt={t.hero.portraitAlt}
               pendingLabel={t.hero.portraitPending}
               sizes="(min-width: 1024px) 28vw, 80vw"
-              markSizes="(min-width: 1024px) 14vw, 40vw"
             />
           </ScopeLens>
         </div>

@@ -11,7 +11,7 @@ type Props = {
   item: ArticleItem;
   labels: ArticleLabels;
   onOpen: (id: string) => void;
-  /** compact: a small book lying beside its title (home teaser). */
+  /** compact: a flat row inside a panel (home teaser). */
   variant?: "default" | "compact";
   className?: string;
 };
@@ -52,33 +52,29 @@ export function ArticleCard({ item, labels, onOpen, variant = "default", classNa
     return (
       <article
         aria-labelledby={titleId}
-        data-tilt=""
-        className={cn("depth relative grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-7 sm:grid-cols-[9.5rem_minmax(0,1fr)]", className)}
+        className={cn("depth relative grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-5 py-5 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-7", className)}
       >
-        <Slab
-          root={false}
-          shape="te"
-          skin="paper"
-          tilt={14}
-          className="aspect-[4/5] [--cut:18px] [--depth:30px]"
-          faceClassName="bg-ink"
-          face={
-            <>
-              {photo("12rem")}
-              <div aria-hidden className="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/10 to-ink/20" />
-            </>
-          }
-        >
-          <span aria-hidden className="float num num-3d absolute end-4 bottom-3 text-5xl leading-none [--z:6px] [--zl:20px]">
+        <div className="cut-te relative aspect-[5/4] overflow-hidden bg-ink [--cut:14px]">
+          <Image
+            src={item.image.src}
+            alt={item.image.alt}
+            fill
+            placeholder="blur"
+            sizes="9rem"
+            className="object-cover [transform:scale(calc(1+var(--lift)*0.07))]"
+            style={{ objectPosition: item.image.position }}
+          />
+          <div aria-hidden className="absolute inset-0 bg-linear-to-t from-ink/70 via-transparent to-transparent" />
+          <span aria-hidden className="num num-3d absolute start-3 bottom-1.5 text-3xl leading-none">
             {item.number}
           </span>
-        </Slab>
+        </div>
         <div>
           <p className="text-xs font-semibold text-gold-deep">{item.topicLabel}</p>
-          <h3 id={titleId} className="mt-2 font-display text-lg leading-snug font-semibold">
+          <h4 id={titleId} className="mt-1.5 font-display text-base leading-snug font-semibold sm:text-lg">
             {item.title}
-          </h3>
-          <p aria-hidden className="mt-4 flex items-center gap-3 text-sm font-semibold text-gold-deep">
+          </h4>
+          <p aria-hidden className="mt-3 flex items-center gap-3 text-sm font-semibold text-gold-deep">
             {labels.summary}
             <span className="h-px w-16 origin-left bg-gold [transform:scaleX(calc(0.45+var(--lift)*0.55))] rtl:origin-right" />
           </p>

@@ -3,6 +3,7 @@ import { PortRing } from "@/components/brand/port-ring";
 import { ServiceCatalog } from "@/components/services/service-catalog";
 import { Pending } from "@/components/ui/pending";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { picture } from "@/lib/images";
 import { categoryOptions, serviceItems, serviceLabels } from "@/lib/services";
 import { anchors, pageHref } from "@/lib/site";
 import type { IndexedSectionProps } from "./types";
@@ -44,7 +45,7 @@ export function Services({ locale, t, index }: IndexedSectionProps) {
           labels={serviceLabels(t)}
           listLabel={s.listLabel}
           filter={{ label: s.filterLabel, all: s.all, categories: categoryOptions(locale) }}
-          helpHref={pageHref(locale, "contact", { hash: anchors.booking })}
+          help={{ href: pageHref(locale, "contact", { hash: anchors.booking }), image: picture("help-tile", locale) }}
           readUrl
         />
       </div>

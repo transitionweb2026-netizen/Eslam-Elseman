@@ -38,6 +38,8 @@ import areaMinor from "@/assets/images/demo/area-minor.jpg";
 import homeHero from "@/assets/images/demo/home-hero.jpg";
 import homeWhy from "@/assets/images/demo/home-why.jpg";
 import ctaBand from "@/assets/images/demo/cta-band.jpg";
+import cardGeneral from "@/assets/images/demo/card-general.jpg";
+import doctorPlaceholder from "@/assets/images/demo/doctor-placeholder.jpg";
 import heroAbout from "@/assets/images/demo/hero-about.jpg";
 import heroServices from "@/assets/images/demo/hero-services.jpg";
 import heroVideos from "@/assets/images/demo/hero-videos.jpg";
@@ -228,6 +230,63 @@ export const images = {
     src: heroContact,
     alt: { ar: "صالة انتظار هادئة في عيادة", en: "A quiet clinic waiting room" },
     position: "50% 55%",
+    demo: true,
+    credit: { creator: "Harrison Keely", license: "CC BY 4.0", source: "https://commons.wikimedia.org/wiki/File:A_waiting_room_at_a_medical_healthcare_clinic,_doctor%27s_office,_hospital.jpg" },
+  },
+  /* Stand-in for the doctor's portrait: an unidentifiable masked surgeon, always shown with a "temporary" chip. */
+  "doctor-placeholder": {
+    src: doctorPlaceholder,
+    alt: { ar: "صورة توضيحية مؤقتة: جرّاح بالكمامة والعدسات المكبّرة أثناء العمل", en: "Temporary illustration: a masked surgeon with magnifying loupes at work" },
+    demo: true,
+    credit: { creator: "U.S. Air Force AFCENT by Airman 1st Class Robert Nichols", license: "Public domain", source: "https://commons.wikimedia.org/wiki/File:379th_EMDS_performs_tonsillectomy_(8829487).jpg" },
+  },
+  "card-laparoscopic": {
+    src: videoGallbladderStepByStep,
+    alt: { ar: "جرّاحان يعملان بتركيز في غرفة العمليات", en: "Two surgeons concentrating in the operating theatre" },
+    position: "50% 24%",
+    demo: true,
+    credit: { creator: "U.S. Navy photo", license: "Public domain", source: "https://commons.wikimedia.org/wiki/File:US_Navy_040422-N-9273C-058_Cdr._Joseph_Sherrill,_a_visiting_Neurosurgeon,_and_Lt._Cdr._Hassan_Tetteh,_Ship%27s_Surgeon,_performs_a_hernia_repair_operation_aboard_the_aircraft_carrier_USS_Carl_Vinson_(CVN_70).jpg" },
+  },
+  "card-general": {
+    src: cardGeneral,
+    alt: { ar: "فريق جراحي أثناء عملية تحت كشاف غرفة العمليات", en: "A surgical team operating under a theatre light" },
+    position: "50% 40%",
+    demo: true,
+    credit: { creator: "Official U.S. Navy Page from United States of America Cpl. Karis Mattingly/U.S. Navy", license: "Public domain", source: "https://commons.wikimedia.org/wiki/File:Laparoscopic_surgery_-_210710-M-TS451-1028_(51313716419).jpg" },
+  },
+  "help-tile": {
+    src: placeImaging,
+    alt: { ar: "طبيبان يراجعان صورة أشعة", en: "Two doctors reviewing an X-ray" },
+    position: "50% 35%",
+    demo: true,
+    credit: { creator: "M Joko Apriyo Putro", license: "CC BY 4.0", source: "https://commons.wikimedia.org/wiki/File:Doctor_and_patient_looking_at_CT_Scan_of_Lungs.jpg" },
+  },
+  /* Temporary covers for patient stories: places and hands only, never a face presented as a patient. */
+  "story-ward": {
+    src: placeWard,
+    alt: { ar: "سرير في غرفة إقامة بعد العملية", en: "A bed in a recovery room" },
+    position: "32% 50%",
+    demo: true,
+    credit: { creator: "Fatiens", license: "CC BY 4.0", source: "https://commons.wikimedia.org/wiki/File:Hospital_bed_made_by_schroder.jpg" },
+  },
+  "story-corridor": {
+    src: heroAbout,
+    alt: { ar: "ممر مستشفى مضيء", en: "A bright hospital corridor" },
+    position: "55% 50%",
+    demo: true,
+    credit: { creator: "Cybularny", license: "CC0", source: "https://commons.wikimedia.org/wiki/File:2026_Warszawa_Szpital_MSWiA,_2.jpg" },
+  },
+  "story-hands": {
+    src: articleWoundCare,
+    alt: { ar: "غسل اليدين قبل العناية بالجرح", en: "Washing hands before wound care" },
+    position: "62% 50%",
+    demo: true,
+    credit: { creator: "Shixart1985", license: "CC BY 2.0", source: "https://commons.wikimedia.org/wiki/File:Child_washes_hands_under_running_water_in_modern_kitchen_sink.jpg" },
+  },
+  "story-clinic": {
+    src: heroContact,
+    alt: { ar: "صالة انتظار في عيادة", en: "A clinic waiting room" },
+    position: "40% 50%",
     demo: true,
     credit: { creator: "Harrison Keely", license: "CC BY 4.0", source: "https://commons.wikimedia.org/wiki/File:A_waiting_room_at_a_medical_healthcare_clinic,_doctor%27s_office,_hospital.jpg" },
   },

@@ -78,7 +78,7 @@ export const en: Dictionary = {
     lead: "Dr. Islam El-Samman provides care in general and laparoscopic surgery: a clear diagnosis, an honest explanation of your options, and a treatment plan built around your case.",
     primary: "Book a consultation",
     secondary: "Explore procedures",
-    portraitPending: "Doctor's portrait goes here",
+    portraitPending: "Temporary photo until the doctor's portrait",
     portraitAlt: "Portrait of Dr. Islam El-Samman",
     ports: [
       { title: "General surgery", text: "Diagnosis & surgical treatment" },
@@ -128,6 +128,15 @@ export const en: Dictionary = {
       memberships: "Medical societies and professional bodies.",
       hospitals: "Hospitals and centres where he practises.",
       experience: "Years of surgical practice.",
+    },
+    /** What each card will list; shown until the doctor supplies the data. */
+    outlineLabel: "You will find here",
+    outline: {
+      title: ["Current academic or professional title", "Department and place of work"],
+      qualifications: ["Surgical degrees and the year of each", "Awarding university or body", "Accredited fellowships and training courses"],
+      memberships: ["Registration with the medical syndicate", "Memberships of surgical societies"],
+      hospitals: ["Hospitals and centres with their addresses", "Clinic and operating days at each place"],
+      experience: ["Number of years in practice", "Areas of surgical focus"],
     },
   },
 
@@ -237,6 +246,7 @@ export const en: Dictionary = {
       disciplines: "Surgical disciplines",
       steps: "Clear steps in your care journey",
       years: "Years of experience",
+      procedures: "Procedures explained here",
     },
   },
 
@@ -256,13 +266,15 @@ export const en: Dictionary = {
 
   testimonials: {
     eyebrow: "Patient experiences",
-    title: "Real experiences, shared with *consent*.",
+    title: "In patients' words, with their *consent*.",
     intro: "Written and video experiences from patients are published here only with their written consent, and without changing what they say.",
     written: "Written",
     video: "Video",
     awaiting: "Awaiting patient consent",
     empty: "No experiences published yet — they will appear here once collected with consent.",
     consent: "Published with consent",
+    /** Shown on demo samples only (content/testimonials.ts). */
+    sample: { text: "Sample text", video: "Video to be added", author: "Patient's name", note: "The texts and covers here are temporary samples, not real patients. They will be replaced by patients' experiences once written consent is given." },
     play: "Play video",
     about: { eyebrow: "Written experiences", title: "In *patients'* words." },
     services: { eyebrow: "Patient stories", title: "Stories from the *care* journey, on video." },
@@ -272,8 +284,10 @@ export const en: Dictionary = {
   media: {
     eyebrow: "Patient education",
     title: "Understand your condition *before* the visit.",
-    intro: "Videos and articles in plain language, published after the doctor's review.",
-    allVideos: "All videos",
+    intro: "Answers to the most common questions, and plain-language articles published after the doctor's review.",
+    faq: "Common questions",
+    articles: "Selected articles",
+    allFaq: "All questions",
     allArticles: "All articles",
     video: "Video",
     article: "Article",
@@ -454,7 +468,7 @@ export const en: Dictionary = {
     wordmark: "El-Samman",
     credits: {
       title: "Image credits",
-      note: "Temporary illustrative photos from open-licence sources. They do not show the doctor or his team.",
+      note: "Temporary illustrative photos from open-licence sources. They do not show the doctor, the medical team or patients.",
       by: "Photo",
     },
   },

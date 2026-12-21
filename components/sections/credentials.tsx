@@ -2,9 +2,9 @@ import { Award, Building2, CalendarDays, GraduationCap, Users, type LucideIcon }
 import type { ReactNode } from "react";
 import { doctor } from "@/content/doctor";
 import type { Localized } from "@/content/types";
+import { PortRing } from "@/components/brand/port-ring";
 import { Cube } from "@/components/ui/cube";
 import { Pending } from "@/components/ui/pending";
-import { Redacted } from "@/components/ui/redacted";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Slab } from "@/components/ui/slab";
 import { cn } from "@/lib/cn";
@@ -91,7 +91,15 @@ export function Credentials({ locale, t, index }: IndexedSectionProps) {
                     <div className="mt-auto pt-6">
                       {value ?? (
                         <>
-                          <Redacted lines={[86, 58]} className={cn("mb-5", dark ? "text-ivory" : "text-ink")} />
+                          <p className={cn("text-xs font-semibold", dark ? "text-lemon" : "text-gold-deep")}>{c.outlineLabel}</p>
+                          <ul className="mt-3 mb-6 space-y-2">
+                            {c.outline[key].map((line) => (
+                              <li key={line} className={cn("flex items-start gap-2.5 text-sm", dark ? "text-ivory/85" : "text-ink/80")}>
+                                <PortRing className="mt-1.5 size-3" core={dark ? "fill-gold" : "fill-gold-deep"} ring="stroke-gold" />
+                                {line}
+                              </li>
+                            ))}
+                          </ul>
                           <Pending label={t.pending.short} />
                         </>
                       )}

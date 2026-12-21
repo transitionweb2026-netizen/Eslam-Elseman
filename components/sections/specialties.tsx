@@ -1,10 +1,11 @@
+import Image from "next/image";
 import { PortRing } from "@/components/brand/port-ring";
 import { ScalpelRule } from "@/components/brand/scalpel-rule";
-import { SutureArt, TriangulationArt } from "@/components/brand/illustrations";
 import { Emphasis } from "@/components/ui/emphasis";
 import { IncisionLink } from "@/components/ui/incision-link";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Slab } from "@/components/ui/slab";
+import { picture } from "@/lib/images";
 import { anchors, pageHref } from "@/lib/site";
 import { SpecialtyAreas } from "./specialty-areas";
 import type { IndexedSectionProps } from "./types";
@@ -12,6 +13,8 @@ import type { IndexedSectionProps } from "./types";
 /** Home page: the two disciplines as large panels, then the four areas of care. */
 export function Specialties({ locale, t, index }: IndexedSectionProps) {
   const s = t.specialties;
+  const lapPhoto = picture("card-laparoscopic", locale);
+  const genPhoto = picture("card-general", locale);
   const servicesFor = (category: string) => pageHref(locale, "services", { query: { category }, hash: anchors.procedures });
 
   return (
@@ -35,25 +38,29 @@ export function Specialties({ locale, t, index }: IndexedSectionProps) {
               className="tone-dark text-ivory [--cut:clamp(32px,4vw,56px)] [--depth:64px]"
               faceClassName="grain bg-ink"
               face={
-                <div
-                  aria-hidden
-                  className="absolute inset-0 bg-[radial-gradient(50%_45%_at_85%_10%,rgb(208_154_21/0.2),transparent_70%)] rtl:bg-[radial-gradient(50%_45%_at_15%_10%,rgb(208_154_21/0.2),transparent_70%)]"
-                />
+                <div className="absolute inset-x-0 top-0 aspect-[4/3] overflow-hidden sm:aspect-[2/1]">
+                  <Image
+                    src={lapPhoto.src}
+                    alt={lapPhoto.alt}
+                    fill
+                    placeholder="blur"
+                    sizes="(min-width: 64rem) 56vw, 100vw"
+                    className="slab__pic object-cover"
+                    style={{ objectPosition: lapPhoto.position }}
+                  />
+                  {/* The photo melts into the charcoal below it */}
+                  <div aria-hidden className="absolute inset-0 bg-linear-to-b from-ink/50 via-ink/5 to-ink" />
+                </div>
               }
-              contentClassName="p-7 sm:p-10 lg:min-h-[40rem] lg:p-12"
             >
-              <div className="t3d flex items-start justify-between gap-6">
-                <span className="eyebrow-latin border border-lemon/40 px-3 py-1.5 text-lemon">{s.laparoscopic.tag}</span>
+              <div className="t3d flex aspect-[4/3] flex-none items-start justify-between gap-6 p-7 sm:aspect-[2/1] sm:p-10 lg:p-12">
+                <span className="eyebrow-latin bg-ink/70 px-3 py-1.5 text-lemon outline outline-lemon/40">{s.laparoscopic.tag}</span>
                 <span aria-hidden className="float num num-3d text-7xl leading-none [--z:6px] sm:text-8xl">
                   01
                 </span>
               </div>
 
-              <div className="float art-shadow mt-4 w-full max-w-[24rem] self-center [--z:10px] [--zl:32px] sm:self-end lg:-mt-6">
-                <TriangulationArt className="w-full" />
-              </div>
-
-              <div className="mt-6 max-w-lg lg:mt-auto">
+              <div className="max-w-2xl px-7 pt-2 pb-8 sm:px-10 sm:pb-10 lg:px-12 lg:pb-12">
                 <h3 id="spec-lap" className="t-sub">
                   {s.laparoscopic.title}
                 </h3>
@@ -81,23 +88,31 @@ export function Specialties({ locale, t, index }: IndexedSectionProps) {
               tilt={6}
               className="tone-lemon text-ink [--cut:clamp(32px,4vw,56px)] [--depth:64px]"
               faceClassName="bg-lemon"
-              contentClassName="p-7 sm:p-10 lg:p-12"
+              face={
+                <div className="absolute inset-x-0 top-0 aspect-[4/3] overflow-hidden bg-ink sm:aspect-[8/5]">
+                  <Image
+                    src={genPhoto.src}
+                    alt={genPhoto.alt}
+                    fill
+                    placeholder="blur"
+                    sizes="(min-width: 64rem) 40vw, 100vw"
+                    className="slab__pic object-cover"
+                    style={{ objectPosition: genPhoto.position }}
+                  />
+                  <div aria-hidden className="absolute inset-0 bg-linear-to-t from-ink/45 via-transparent to-ink/50" />
+                  <span aria-hidden className="absolute inset-x-0 bottom-0 h-1.5 bg-gold" />
+                </div>
+              }
             >
-              <div className="t3d flex items-start justify-between gap-6">
-                <span className="eyebrow-latin border border-ink/40 px-3 py-1.5">{s.general.tag}</span>
-                <span
-                  aria-hidden
-                  className="float num num-3d text-7xl leading-none [--e1:#8a640c] [--e2:#5f4407] [--num-face:var(--color-ink)] [--z:6px] sm:text-8xl"
-                >
+              <div className="t3d flex aspect-[4/3] flex-none items-start justify-between gap-6 p-7 sm:aspect-[8/5] sm:p-10">
+                <span className="eyebrow-latin bg-ink/70 px-3 py-1.5 text-lemon outline outline-lemon/40">{s.general.tag}</span>
+                <span aria-hidden className="float num num-3d text-7xl leading-none [--z:6px] sm:text-8xl">
                   02
                 </span>
               </div>
 
-              <div className="float art-shadow mt-8 w-full max-w-sm [--z:10px] [--zl:32px]">
-                <SutureArt className="w-full" />
-              </div>
-
-              <h3 id="spec-gen" className="t-sub mt-8">
+              <div className="px-7 pt-8 pb-8 sm:px-10 sm:pb-10 lg:px-12 lg:pb-12">
+              <h3 id="spec-gen" className="t-sub">
                 {s.general.title}
               </h3>
               <p className="mt-4 text-ink/80">{s.general.body}</p>
@@ -112,6 +127,7 @@ export function Specialties({ locale, t, index }: IndexedSectionProps) {
               <IncisionLink href={servicesFor("general")} className="mt-8 self-start" lineColor="var(--color-ink)">
                 {s.general.link}
               </IncisionLink>
+              </div>
             </Slab>
           </article>
         </div>

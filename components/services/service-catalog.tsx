@@ -1,12 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState, type CSSProperties } from "react";
 import type { ServiceCategory } from "@/content/services";
-import { Halo3D } from "@/components/brand/halo-3d";
 import { BladeButton } from "@/components/ui/blade-button";
 import { Slab } from "@/components/ui/slab";
 import { cn } from "@/lib/cn";
+import type { Picture } from "@/lib/images";
 import type { CategoryOption, ServiceItem, ServiceLabels } from "@/lib/services";
 import { ServiceCard } from "./service-card";
 import { ServiceModal } from "./service-modal";
@@ -24,8 +25,8 @@ type Props = {
    * filtered grid or straight to one procedure's popup.
    */
   readUrl?: boolean;
-  /** Booking link for the consultation tile that fills the last row on desktop. */
-  helpHref?: string;
+  /** Booking link and photo of the consultation tile that fills the last row on desktop. */
+  help?: { href: string; image: Picture };
   className?: string;
 };
 
@@ -50,7 +51,7 @@ function CatalogFromUrl(props: Props) {
   return <CatalogView key={`${initial.category}|${initial.procedure}`} {...props} initial={initial} />;
 }
 
-function CatalogView({ items, labels, listLabel, filter, helpHref, className, initial }: Props & { initial: Initial }) {
+function CatalogView({ items, labels, listLabel, filter, help, className, initial }: Props & { initial: Initial }) {
   const startFilter: Filter = filter?.categories.some((c) => c.id === initial.category) ? (initial.category as ServiceCategory) : "all";
   const [active, setActive] = useState<Filter>(startFilter);
   // Once a filter is used, each change deals the cards again (see .anim-deal).
@@ -106,7 +107,7 @@ function CatalogView({ items, labels, listLabel, filter, helpHref, className, in
           </li>
         ))}
         {/* Desktop: fill the last row's gap with a consultation prompt */}
-        {helpHref && remainder > 0 && (
+        {help && remainder > 0 && (
           <li
             key={dealt ? `${active}-help` : "help"}
             className={cn("hidden lg:block", dealt && "anim-deal", remainder === 1 ? "lg:col-span-1" : "lg:col-span-2")}
@@ -118,11 +119,24 @@ function CatalogView({ items, labels, listLabel, filter, helpHref, className, in
               className="tone-dark text-ivory [--cut:30px]"
               faceClassName="grain bg-ink"
               contentClassName="min-h-80 justify-end p-9 xl:p-11"
+              face={
+                <>
+                  <Image
+                    src={help.image.src}
+                    alt={help.image.alt}
+                    fill
+                    placeholder="blur"
+                    sizes="(min-width: 64rem) 60vw, 100vw"
+                    className="slab__pic object-cover"
+                    style={{ objectPosition: help.image.position }}
+                  />
+                  <div aria-hidden className="absolute inset-0 bg-linear-to-t from-ink via-ink/70 via-45% to-ink/10" />
+                </>
+              }
             >
-              <Halo3D size="17rem" className="end-14 top-12" />
               <p className="t-card rise max-w-md text-ivory">{labels.help.title}</p>
               <p className="mt-3 max-w-md text-sm leading-relaxed text-mist">{labels.help.text}</p>
-              <BladeButton href={helpHref} className="float mt-8 self-start [--z:14px]">
+              <BladeButton href={help.href} className="float mt-8 self-start [--z:14px]">
                 {labels.book}
               </BladeButton>
             </Slab>

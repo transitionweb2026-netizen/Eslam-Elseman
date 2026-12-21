@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { doctor } from "@/content/doctor";
+import { services } from "@/content/services";
 import { Halo3D } from "@/components/brand/halo-3d";
-import { Pending } from "@/components/ui/pending";
 import { picture } from "@/lib/images";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Slab } from "@/components/ui/slab";
@@ -16,7 +16,9 @@ export function WhyChoose({ locale, t, index }: IndexedSectionProps) {
   const stats = [
     { label: w.stats.disciplines, value: "02" },
     { label: w.stats.steps, value: String(t.journey.steps.length).padStart(2, "0") },
-    { label: w.stats.years, value: doctor.yearsOfExperience ? String(doctor.yearsOfExperience) : null },
+    doctor.yearsOfExperience
+      ? { label: w.stats.years, value: String(doctor.yearsOfExperience) }
+      : { label: w.stats.procedures, value: String(services.length).padStart(2, "0") },
   ];
 
   return (
@@ -63,16 +65,7 @@ export function WhyChoose({ locale, t, index }: IndexedSectionProps) {
                   >
                     <dt className="text-xs leading-snug text-mist sm:text-sm">{stat.label}</dt>
                     <dd className="t3d min-h-14">
-                      {stat.value ? (
-                        <span className="float num num-3d block text-5xl leading-none [--z:6px] sm:text-6xl">{stat.value}</span>
-                      ) : (
-                        <span className="flex flex-col items-start gap-2">
-                          <span aria-hidden className="num text-5xl leading-none text-gold/35 sm:text-6xl">
-                            —
-                          </span>
-                          <Pending label={t.pending.short} className="text-[0.68rem]" />
-                        </span>
-                      )}
+                      <span className="float num num-3d block text-5xl leading-none [--z:6px] sm:text-6xl">{stat.value}</span>
                     </dd>
                   </div>
                 ))}

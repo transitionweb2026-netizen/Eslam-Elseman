@@ -1,6 +1,7 @@
-import { MessageCircleQuestionMark, Plus } from "lucide-react";
+import { MessageCircleQuestionMark } from "lucide-react";
 import { clinic } from "@/content/doctor";
 import { BladeButton } from "@/components/ui/blade-button";
+import { FaqList } from "@/components/ui/faq-list";
 import { Pending } from "@/components/ui/pending";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { anchors } from "@/lib/site";
@@ -51,25 +52,7 @@ export function Faq({ locale, t, index }: IndexedSectionProps) {
           </div>
         </div>
 
-        <div className="lg:col-span-8">
-          {items.map((item, i) => (
-            <details
-              key={item.q}
-              name="faq"
-              open={i === 0}
-              className="faq-item group relative border-s-[3px] border-t border-s-transparent border-t-ink/15 transition-colors duration-500 last:border-b last:border-b-ink/15 open:border-s-gold open:bg-white/70"
-            >
-              <summary className="grid grid-cols-[2.75rem_1fr_auto] items-center gap-4 px-2 py-6 sm:grid-cols-[3.5rem_1fr_auto] sm:px-5">
-                <span className="num text-2xl text-gold-deep">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="font-display text-lg leading-snug font-semibold sm:text-xl">{item.q}</h3>
-                <span className="cut-blade grid size-10 place-items-center bg-bone text-ink transition-colors duration-300 [--cut:7px] group-open:bg-gold group-hover:bg-lemon">
-                  <Plus aria-hidden className="size-4 transition-transform duration-500 group-open:rotate-45" strokeWidth={1.8} />
-                </span>
-              </summary>
-              <div className="ps-[3.75rem] pe-6 pb-7 leading-relaxed text-stone sm:ps-[5rem] sm:pe-16">{item.a}</div>
-            </details>
-          ))}
-        </div>
+        <FaqList name="faq" items={items} className="lg:col-span-8" />
       </div>
     </section>
   );

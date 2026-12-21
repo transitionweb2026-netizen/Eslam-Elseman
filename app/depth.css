@@ -573,14 +573,6 @@
     transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, -0.62, 1, 0, 0, 0, 0, 1);
   }
 }
-@keyframes eye-inline {
-  from {
-    transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, calc(var(--dir) * 0.8), 0.2, 1, 0, 0, 0, 0, 1);
-  }
-  to {
-    transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, calc(var(--dir) * -0.8), 0.2, 1, 0, 0, 0, 0, 1);
-  }
-}
 /* Cards rise from lying flat to standing */
 @keyframes stand-up {
   from {
@@ -692,21 +684,6 @@
     .slab--still .slab__eye,
     .slab--still .slab__rig {
       animation: none;
-    }
-
-    /* Swipe rows: the eye follows the horizontal swipe instead */
-    @media (max-width: 39.99rem) {
-      .stage-row .slab {
-        --side: 0;
-        animation: none;
-      }
-      .stage-row .slab__eye {
-        animation: eye-inline linear both;
-        animation-timeline: view(inline);
-      }
-      .stage-row .slab__rig {
-        animation: none;
-      }
     }
 
     @media (min-width: 64rem) {

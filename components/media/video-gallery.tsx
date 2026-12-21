@@ -15,10 +15,9 @@ type Props = {
   filter?: { label: string; all: string; topics: TopicOption[] };
   /**
    * grid: 2 → 3 → 4 columns with a staggered rhythm (videos page).
-   * row: a swipeable row on phones, three columns from tablets (home teaser).
    * single: one large featured card.
    */
-  layout?: "grid" | "row" | "single";
+  layout?: "grid" | "single";
   className?: string;
 };
 
@@ -61,15 +60,9 @@ export function VideoGallery({ items, labels, bookHref, filter, layout = "grid",
       ) : (
         <ul
           className={cn(
-            layout === "grid" &&
-              cn(
-                "stage-4 grid grid-cols-2 gap-x-7 gap-y-12 sm:grid-cols-3 sm:gap-x-10 lg:grid-cols-4 lg:gap-x-14 lg:gap-y-16",
-                filter && "mt-14",
-                visible.length > 1 && "pb-8 lg:pb-12",
-              ),
-            layout === "row" &&
-              // The block padding leaves room for the frames behind each card inside the swipe area.
-              "stage-row stage-3 -mx-5 flex snap-x snap-mandatory gap-9 overflow-x-auto overflow-y-hidden px-8 pt-8 pb-6 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-10 sm:overflow-visible sm:px-0 sm:pt-0 sm:pb-10",
+            "stage-4 grid grid-cols-2 gap-x-7 gap-y-12 sm:grid-cols-3 sm:gap-x-10 lg:grid-cols-4 lg:gap-x-14 lg:gap-y-16",
+            filter && "mt-14",
+            visible.length > 1 && "pb-8 lg:pb-12",
           )}
         >
           {visible.map((item, i) => (
@@ -78,19 +71,13 @@ export function VideoGallery({ items, labels, bookHref, filter, layout = "grid",
               style={{ "--i": i } as CSSProperties}
               className={cn(
                 dealt && "anim-deal",
-                layout === "grid" &&
-                  "max-sm:even:mt-8 max-sm:even:-mb-8 sm:max-lg:[&:nth-child(3n+2)]:mt-10 sm:max-lg:[&:nth-child(3n+2)]:-mb-10 lg:even:mt-12 lg:even:-mb-12",
-                layout === "row" && "w-[58%] flex-none snap-center sm:w-auto sm:even:mt-10 sm:even:-mb-10",
+                "max-sm:even:mt-8 max-sm:even:-mb-8 sm:max-lg:[&:nth-child(3n+2)]:mt-10 sm:max-lg:[&:nth-child(3n+2)]:-mb-10 lg:even:mt-12 lg:even:-mb-12",
               )}
             >
               <VideoCard
                 item={item}
                 onOpen={setOpenId}
-                sizes={
-                  layout === "row"
-                    ? "(min-width: 64rem) 18vw, (min-width: 40rem) 30vw, 58vw"
-                    : "(min-width: 64rem) 22vw, (min-width: 40rem) 30vw, 46vw"
-                }
+                sizes="(min-width: 64rem) 22vw, (min-width: 40rem) 30vw, 46vw"
               />
             </li>
           ))}
