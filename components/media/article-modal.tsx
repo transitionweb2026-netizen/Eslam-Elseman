@@ -34,13 +34,13 @@ function Content({ item, labels, bookHref }: { item: ArticleItem; labels: Articl
     <article>
       <div className="relative aspect-[16/8] overflow-hidden bg-ink">
         <Image
-          src={item.image.src}
-          alt={item.image.alt}
+          src={item.cover.src}
+          alt={item.cover.alt}
           fill
           placeholder="blur"
           sizes="(min-width: 48rem) 46rem, 100vw"
           className="object-cover"
-          style={{ objectPosition: item.image.position }}
+          style={{ objectPosition: item.cover.position }}
         />
         <div aria-hidden className="absolute inset-0 bg-linear-to-t from-ink/70 via-transparent to-ink/30" />
         <span className="cut-blade absolute start-6 bottom-5 bg-lemon px-2.5 py-1 text-xs font-semibold text-ink [--cut:6px] sm:start-8">
@@ -58,10 +58,12 @@ function Content({ item, labels, bookHref }: { item: ArticleItem; labels: Articl
         </h2>
         <p className="mt-5 text-lg leading-relaxed text-ink/85">{item.excerpt}</p>
 
-        <h3 className="eyebrow mt-9 flex items-center gap-2.5 text-gold-deep">
-          <PortRing className="size-4" core="fill-gold-deep" ring="stroke-gold" />
-          {labels.points}
-        </h3>
+        {item.points.length > 0 && (
+          <h3 className="eyebrow mt-9 flex items-center gap-2.5 text-gold-deep">
+            <PortRing className="size-4" core="fill-gold-deep" ring="stroke-gold" />
+            {labels.points}
+          </h3>
+        )}
         <ul className="mt-5 grid gap-3">
           {item.points.map((point) => (
             <li key={point} className="flex items-start gap-3 border-s-2 border-gold bg-lemon-pale px-4 py-3 leading-snug">

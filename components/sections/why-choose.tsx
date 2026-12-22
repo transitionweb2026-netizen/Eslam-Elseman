@@ -1,28 +1,17 @@
 import Image from "next/image";
-import { doctor } from "@/content/doctor";
-import { services } from "@/content/services";
 import { Halo3D } from "@/components/brand/halo-3d";
-import { picture } from "@/lib/images";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Slab } from "@/components/ui/slab";
 import { cn } from "@/lib/cn";
-import type { IndexedSectionProps } from "./types";
+import { resolveStats } from "./stats";
+import type { SectionProps } from "./types";
 
-export function WhyChoose({ locale, t, index }: IndexedSectionProps) {
-  const w = t.why;
-  const photo = picture("home-why", locale);
-
-  // Only figures that are true by construction, plus doctor-supplied data when available.
-  const stats = [
-    { label: w.stats.disciplines, value: "02" },
-    { label: w.stats.steps, value: String(t.journey.steps.length).padStart(2, "0") },
-    doctor.yearsOfExperience
-      ? { label: w.stats.years, value: String(doctor.yearsOfExperience) }
-      : { label: w.stats.procedures, value: String(services.length).padStart(2, "0") },
-  ];
+export function WhyChoose({ site, data: w, id, index }: SectionProps<"why_choose">) {
+  const photo = w.image;
+  const stats = resolveStats(site, w.stats);
 
   return (
-    <section id="why" aria-labelledby="why-title" className="tone-lemon relative bg-lemon text-ink">
+    <section id={id} aria-labelledby={`${id}-title`} className="tone-lemon relative bg-lemon text-ink">
       {/* Suture seam joining the procedure index and this section */}
       <div aria-hidden className="suture absolute inset-x-0 top-0 z-10 -translate-y-1/2 text-ink/85" />
 
@@ -34,7 +23,7 @@ export function WhyChoose({ locale, t, index }: IndexedSectionProps) {
       <div className="shell relative grid gap-14 py-24 lg:grid-cols-12 lg:gap-x-24 lg:py-32">
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-28">
-            <SectionHeading id="why-title" index={index} eyebrow={w.eyebrow} title={w.title} tone="lemon" />
+            <SectionHeading id={`${id}-title`} index={index} eyebrow={w.eyebrow} title={w.title} tone="lemon" />
             <p className="mt-6 max-w-md text-lg text-ink/80">{w.intro}</p>
 
             <Slab
@@ -45,22 +34,25 @@ export function WhyChoose({ locale, t, index }: IndexedSectionProps) {
               faceClassName="bg-ink"
             >
               <div className="cut-ts relative aspect-[16/9] overflow-hidden bg-ink">
-                <Image
-                  src={photo.src}
-                  alt={photo.alt}
-                  fill
-                  placeholder="blur"
-                  sizes="(min-width: 64rem) 36vw, 92vw"
-                  className="slab__pic object-cover"
-                  style={{ objectPosition: photo.position }}
-                />
+                {photo && (
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt}
+                    fill
+                    placeholder="blur"
+                    sizes="(min-width: 64rem) 36vw, 92vw"
+                    className="slab__pic object-cover"
+                    style={{ objectPosition: photo.position }}
+                  />
+                )}
                 <div aria-hidden className="absolute inset-0 bg-linear-to-t from-ink/55 to-transparent" />
               </div>
 
-              <dl className="tone-dark t3d grid grid-cols-3 text-ivory">
+              {stats.length > 0 && (
+              <dl className={cn("tone-dark t3d grid text-ivory", stats.length % 2 === 0 && stats.length !== 6 ? "grid-cols-2" : "grid-cols-3")}>
                 {stats.map((stat, i) => (
                   <div
-                    key={stat.label}
+                    key={stat.id}
                     className={cn("t3d flex flex-col-reverse justify-end gap-3 p-4 sm:p-6", i > 0 && "border-s border-ink-3")}
                   >
                     <dt className="text-xs leading-snug text-mist sm:text-sm">{stat.label}</dt>
@@ -70,6 +62,7 @@ export function WhyChoose({ locale, t, index }: IndexedSectionProps) {
                   </div>
                 ))}
               </dl>
+              )}
             </Slab>
           </div>
         </div>
@@ -77,7 +70,7 @@ export function WhyChoose({ locale, t, index }: IndexedSectionProps) {
         <ol className="lg:col-span-7">
           {w.items.map((item, i) => (
             <li
-              key={item.title}
+              key={item.id}
               className={cn(
                 "group reveal grid grid-cols-[3.5rem_1fr] gap-5 border-t border-ink/20 py-8 sm:grid-cols-[5rem_1fr] sm:gap-8 sm:py-10",
                 i % 2 === 1 && "lg:ms-20",

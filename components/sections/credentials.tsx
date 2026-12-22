@@ -1,30 +1,33 @@
-import { Award, Building2, CalendarDays, GraduationCap, Users, type LucideIcon } from "lucide-react";
+import { Award, BookOpen, Building2, CalendarDays, GraduationCap, HeartPulse, Trophy, Users, BriefcaseMedical, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { doctor } from "@/content/doctor";
-import type { Localized } from "@/content/types";
 import { PortRing } from "@/components/brand/port-ring";
 import { Cube } from "@/components/ui/cube";
 import { Pending } from "@/components/ui/pending";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Slab } from "@/components/ui/slab";
 import { cn } from "@/lib/cn";
-import type { IndexedSectionProps } from "./types";
+import { surfaceClass } from "@/lib/cms/sections";
+import type { Fact, FactList } from "@/lib/cms/site";
+import Image from "next/image";
+import type { SectionProps } from "./types";
 
 /**
- * About page: the professional record in detail — title, qualifications,
- * memberships, practice locations and experience. Every value comes from
- * content/doctor.ts; empty values show a pending chip, never a guess.
+ * The professional record in detail — title, qualifications, memberships, practice
+ * locations and experience. Every value comes from the doctor's profile; empty
+ * values show a pending chip, never a guess.
  */
-export function Credentials({ locale, t, index }: IndexedSectionProps) {
-  const c = t.credentials;
-  const rows = t.about.dossier.rows;
+export function Credentials({ site, data, surface, id, index }: SectionProps<"credentials">) {
+  const { t, doctor } = site;
+  const c = t.record;
+  const { rows } = t.profile;
 
-  const list = (items: Localized[]): ReactNode =>
+  const list = (items: Fact[]): ReactNode =>
     items.length ? (
       <ul className="space-y-2">
         {items.map((item) => (
-          <li key={item[locale]} className="border-s-2 border-gold ps-3">
-            {item[locale]}
+          <li key={item.id} className="border-s-2 border-gold ps-3">
+            {item.text}
+            {item.period && <span className="block text-sm text-stone">{item.period}</span>}
           </li>
         ))}
       </ul>
@@ -35,7 +38,7 @@ export function Credentials({ locale, t, index }: IndexedSectionProps) {
     {
       key: "title",
       icon: Award,
-      value: doctor.title ? <p className="font-display text-xl font-semibold">{doctor.title[locale]}</p> : null,
+      value: doctor.title ? <p className="font-display text-xl font-semibold">{doctor.title}</p> : null,
       span: "lg:col-span-5 lg:mt-12",
       side: "[--side:-0.8]",
     },
@@ -44,10 +47,10 @@ export function Credentials({ locale, t, index }: IndexedSectionProps) {
     {
       key: "experience",
       icon: CalendarDays,
-      value: doctor.yearsOfExperience ? (
+      value: doctor.years ? (
         <p className="num text-logo-gradient text-6xl leading-none">
-          {doctor.yearsOfExperience}
-          <span className="ms-2 font-sans text-base not-italic text-ivory">{t.about.dossier.years}</span>
+          {doctor.years}
+          <span className="ms-2 font-sans text-base not-italic text-ivory">{t.profile.years}</span>
         </p>
       ) : null,
       span: "lg:col-span-3",
@@ -55,12 +58,21 @@ export function Credentials({ locale, t, index }: IndexedSectionProps) {
     },
   ];
 
+  // Further lists of the profile get their own card once they have entries.
+  const extra: { key: FactList & keyof typeof c.extra; icon: LucideIcon }[] = [
+    { key: "education", icon: BookOpen },
+    { key: "experience", icon: BriefcaseMedical },
+    { key: "expertise", icon: HeartPulse },
+    { key: "achievements", icon: Trophy },
+  ];
+  const extraCards = extra.filter(({ key }) => doctor[key].length > 0);
+
   return (
-    <section id="credentials" aria-labelledby="credentials-title" className="relative bg-bone">
+    <section id={id} aria-labelledby={`${id}-title`} className={cn("relative", surfaceClass[surface])}>
       <div className="shell py-24 lg:py-32">
         <div className="reveal grid items-end gap-6 lg:grid-cols-12 lg:gap-x-12">
-          <SectionHeading id="credentials-title" index={index} eyebrow={c.eyebrow} title={c.title} className="lg:col-span-7" />
-          <p className="max-w-md text-lg text-stone lg:col-span-5 lg:pb-2">{c.intro}</p>
+          <SectionHeading id={`${id}-title`} index={index} eyebrow={data.eyebrow} title={data.title} className="lg:col-span-7" />
+          <p className="max-w-md text-lg text-stone lg:col-span-5 lg:pb-2">{data.intro}</p>
         </div>
 
         <ul className="mt-14 grid gap-12 lg:grid-cols-12 lg:gap-x-14 lg:gap-y-16">
@@ -109,9 +121,53 @@ export function Credentials({ locale, t, index }: IndexedSectionProps) {
               </li>
             );
           })}
+          {extraCards.map(({ key, icon: Icon }, i) => (
+            <li key={key} className={cn("lg:col-span-6", i % 2 ? "[--side:-0.8]" : "[--side:0.8]")}>
+              <article className="h-full">
+                <Slab
+                  shape="te"
+                  skin="gild"
+                  tilt={9}
+                  className="text-ink [--cut:26px] [--depth:56px]"
+                  faceClassName="bg-ivory"
+                  contentClassName="min-h-64 p-7 sm:p-8"
+                >
+                  <div className="t3d flex items-start justify-between gap-4">
+                    <Cube icon={<Icon className="size-[46%]" strokeWidth={1.6} />} className="[--s:3.5rem]" />
+                    <span aria-hidden className="float num num-3d text-4xl leading-none [--num-face:var(--color-gold)] [--z:6px]">
+                      {String(cards.length + i + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <h3 className="t-card rise mt-7">{c.extra[key]}</h3>
+                  <div className="mt-auto pt-6">{list(doctor[key])}</div>
+                </Slab>
+              </article>
+            </li>
+          ))}
         </ul>
 
-        <p className="mt-10 text-sm text-stone">{t.about.dossier.footnote}</p>
+        {doctor.gallery.length > 0 && (
+          <div className="mt-20">
+            <h3 className="t-sub">{c.extra.gallery}</h3>
+            <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              {doctor.gallery.map((photo) => (
+                <li key={photo.src.src} className="cut-te relative aspect-[4/5] overflow-hidden bg-ink [--cut:20px]">
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt}
+                    fill
+                    placeholder="blur"
+                    sizes="(min-width: 64rem) 22vw, 46vw"
+                    className="object-cover"
+                    style={{ objectPosition: photo.position }}
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <p className="mt-10 text-sm text-stone">{t.profile.footnote}</p>
       </div>
     </section>
   );

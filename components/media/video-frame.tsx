@@ -11,7 +11,7 @@ import { parseVideo } from "@/lib/video";
 import { VideoPlayer } from "./video-player";
 
 type Props = {
-  /** Video URL or file path (see content/media.ts), or null for an empty slot. */
+  /** Video address (see lib/video.ts), or null for an empty slot. */
   src: string | null;
   orientation?: "portrait" | "landscape";
   title: string;
@@ -75,6 +75,11 @@ export function VideoFrame({ src, orientation, title, playLabel, plannedLabel, c
       {source && playing ? (
         // Both shapes fill the width: a vertical video fills the 9:16 frame, a horizontal one is letterboxed.
         <VideoPlayer source={source} title={title} className="w-full" />
+      ) : source?.kind === "link" ? (
+        <a href={source.url} target="_blank" rel="noopener noreferrer" aria-label={`${playLabel}: ${title}`} className="absolute inset-0 grid place-items-center">
+          {coverImage}
+          {lens}
+        </a>
       ) : source ? (
         <button
           type="button"

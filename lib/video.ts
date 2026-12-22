@@ -1,13 +1,15 @@
-import type { VideoOrientation } from "@/content/media";
+export type VideoOrientation = "portrait" | "landscape";
 
-/** A playable source resolved from a `src` string in content/media.ts. */
+/** What a video address resolves to. */
 export type VideoSource =
   | { kind: "youtube"; id: string; embedUrl: string; orientation: VideoOrientation }
-  | { kind: "file"; url: string; orientation: VideoOrientation };
+  | { kind: "file"; url: string; orientation: VideoOrientation }
+  /** A page on another site: opened in a new tab, never embedded. */
+  | { kind: "link"; url: string; orientation: VideoOrientation };
 
 const YOUTUBE_ID = /^[\w-]{11}$/;
 
-function youtube(src: string): { id: string; shorts: boolean } | null {
+export function parseYouTube(src: string): { id: string; shorts: boolean } | null {
   let url: URL;
   try {
     url = new URL(src);
@@ -37,11 +39,12 @@ function youtube(src: string): { id: string; shorts: boolean } | null {
  * Resolves a video `src`:
  * - YouTube Shorts → portrait (9:16); watch / youtu.be / embed links → landscape (16:9).
  * - Paths or URLs ending in .mp4 / .webm / .mov → a native player, portrait by default.
+ * - Any other https address → a link opened in a new tab.
  * `orientation` overrides the detected shape. Unknown values return null.
  */
 export function parseVideo(src: string | null, orientation?: VideoOrientation): VideoSource | null {
   if (!src) return null;
-  const yt = youtube(src);
+  const yt = parseYouTube(src);
   if (yt) {
     return {
       kind: "youtube",
@@ -53,5 +56,6 @@ export function parseVideo(src: string | null, orientation?: VideoOrientation): 
   if (/\.(mp4|webm|mov)(\?.*)?$/i.test(src)) {
     return { kind: "file", url: src, orientation: orientation ?? "portrait" };
   }
+  if (src.startsWith("https://")) return { kind: "link", url: src, orientation: orientation ?? "portrait" };
   return null;
 }

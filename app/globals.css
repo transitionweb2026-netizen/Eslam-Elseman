@@ -234,7 +234,7 @@
     --hl-to: 0.2em;
     --hl-text: var(--color-lemon);
     --pending-fg: var(--color-lemon);
-    --pending-bg: rgb(255 243 132 / 0.07);
+    --pending-bg: color-mix(in srgb, var(--color-lemon) 7%, transparent);
   }
   .tone-lemon {
     --hl: var(--color-gold);
@@ -533,12 +533,12 @@
     line-height: 1.4;
     white-space: nowrap;
     color: var(--pending-fg, var(--color-gold-deep));
-    background: var(--pending-bg, rgb(255 243 132 / 0.35));
+    background: var(--pending-bg, color-mix(in srgb, var(--color-lemon) 35%, transparent));
     border: 1px dashed currentColor;
   }
   .pending--dark {
     --pending-fg: var(--color-lemon);
-    --pending-bg: rgb(255 243 132 / 0.07);
+    --pending-bg: color-mix(in srgb, var(--color-lemon) 7%, transparent);
   }
 
   /* ---------- Chamfered geometry (logical: mirrors in RTL) ---------- */
@@ -622,10 +622,10 @@
 
   /* Gold → lemon, the logo's own gradient. */
   .bg-logo-gradient {
-    background-image: linear-gradient(160deg, #d09a15 0%, #dfae2e 38%, #f1d667 72%, #fff384 100%);
+    background-image: linear-gradient(160deg, var(--color-gold) 0%, var(--shade-dfae2e, #dfae2e) 38%, var(--shade-f1d667, #f1d667) 72%, var(--color-lemon) 100%);
   }
   .text-logo-gradient {
-    background-image: linear-gradient(100deg, #d09a15 0%, #e6bd45 45%, #fff384 100%);
+    background-image: linear-gradient(100deg, var(--color-gold) 0%, var(--shade-e6bd45, #e6bd45) 45%, var(--color-lemon) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;

@@ -1,69 +1,61 @@
 import { Hourglass, Quote, ShieldCheck } from "lucide-react";
-import { services } from "@/content/services";
-import {
-  showSamples,
-  videoSamples,
-  videoTestimonials,
-  writtenSamples,
-  writtenTestimonials,
-  type VideoSample,
-  type VideoTestimonial,
-  type WrittenSample,
-  type WrittenTestimonial,
-} from "@/content/testimonials";
-import type { Locale } from "@/content/types";
-import type { Dictionary } from "@/content/dictionaries/ar";
 import { VideoFrame } from "@/components/media/video-frame";
 import { Pending } from "@/components/ui/pending";
 import { Redacted } from "@/components/ui/redacted";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Slab } from "@/components/ui/slab";
 import { cn } from "@/lib/cn";
-import { picture } from "@/lib/images";
-import type { IndexedSectionProps } from "./types";
+import type { UiTexts } from "@/lib/cms/interface-texts";
+import { testimonialSamples, type SampleItem } from "@/lib/cms/samples";
+import { surfaceClass } from "@/lib/cms/sections";
+import type { TestimonialItem } from "@/lib/cms/site";
+import type { SectionProps } from "./types";
 
-type Variant = "home" | "about" | "services" | "videos";
 type Tone = "light" | "dark";
+type Item = TestimonialItem | SampleItem;
 
-type Props = IndexedSectionProps & {
-  variant: Variant;
-  /** Section background; the cards adapt to light or dark. */
-  tone?: Tone;
-  surface?: string;
-};
-
-const serviceName = (locale: Locale, id?: string) => services.find((s) => s.id === id)?.name[locale];
+/** Places each layout keeps, so the design stays complete while testimonials are collected. */
+const places = {
+  mixed: { written: 2, video: 1 },
+  written: { written: 3, video: 0 },
+  video: { written: 0, video: 4 },
+} as const;
 
 /**
- * Patient testimonials, placed where they are relevant:
- * home (written + video), About (written), Services and Videos (video stories).
- * Consented testimonials come first; the remaining positions show the demo
- * samples from content/testimonials.ts, each with a visible chip. With samples
- * switched off they become "awaiting patient consent" slots.
+ * Patient testimonials: written and video together, written only, or video stories.
+ * Approved testimonials come first. The remaining places show the temporary
+ * samples (content/testimonials.ts), each with a visible label, or, with samples
+ * switched off, "awaiting patient consent" slots.
  */
-export function Testimonials({ locale, t, index, variant, tone = "light", surface }: Props) {
+export function Testimonials({ site, data, surface, id, index }: SectionProps<"testimonials">) {
+  const { t } = site;
   const tt = t.testimonials;
-  const heading =
-    variant === "home" ? { eyebrow: tt.eyebrow, title: tt.title } : { eyebrow: tt[variant].eyebrow, title: tt[variant].title };
-  // Real entries still missing on this page: explains the samples (or the empty slots) below the cards.
-  const missing =
-    variant === "home"
-      ? writtenTestimonials.length < 2 || videoTestimonials.length < 1
-      : variant === "about"
-        ? writtenTestimonials.length < 3
-        : videoTestimonials.length < 4;
+  const { layout, show_samples: showSamples } = data;
+  const dark = surface === "ink";
+  const tone: Tone = dark ? "dark" : "light";
 
-  const dark = tone === "dark";
-  const id = `testimonials-${variant}`;
+  const samples = showSamples ? testimonialSamples(site) : { written: [], video: [] };
+  const approved = (kind: Item["kind"]) => site.testimonials.filter((item) => item.kind === kind);
+  /** Real items first, then samples or empty slots. Shows every real item if there are more. */
+  const slots = (kind: Item["kind"]): (Item | undefined)[] => {
+    const count = places[layout][kind];
+    const items = approved(kind);
+    const shown = [...items, ...samples[kind].slice(0, Math.max(0, count - items.length))];
+    return count === 0 ? [] : Array.from({ length: Math.max(count, shown.length) }, (_, i) => shown[i]);
+  };
+  const written = slots("written");
+  const videos = slots("video");
+  // Real entries still missing: explains the samples (or the empty slots) below the cards.
+  const missing = (["written", "video"] as const).some((kind) => approved(kind).length < places[layout][kind]);
 
   return (
     <section
-      id="testimonials"
-      aria-labelledby={id}
+      id={id}
+      aria-labelledby={`${id}-title`}
       className={cn(
         "relative isolate overflow-clip",
         dark ? "tone-dark grain bg-ink text-ivory" : "text-ink",
-        surface ?? (dark ? undefined : "bg-ivory"),
+        !dark && surfaceClass[surface],
       )}
     >
       {dark && (
@@ -78,40 +70,34 @@ export function Testimonials({ locale, t, index, variant, tone = "light", surfac
       <div className="shell py-24 lg:py-32">
         <div className="reveal grid items-end gap-6 lg:grid-cols-12 lg:gap-x-12">
           <SectionHeading
-            id={id}
+            id={`${id}-title`}
             index={index}
-            eyebrow={heading.eyebrow}
-            title={heading.title}
+            eyebrow={data.eyebrow}
+            title={data.title}
             tone={dark ? "dark" : "light"}
             className="lg:col-span-7"
           />
           <p className={cn("flex max-w-md items-start gap-3 lg:col-span-5 lg:pb-2", dark ? "text-mist" : "text-stone")}>
             <ShieldCheck aria-hidden className="mt-1 size-5 flex-none text-gold" strokeWidth={1.6} />
-            {tt.intro}
+            {data.intro}
           </p>
         </div>
 
-        {variant === "home" && <HomeLayout locale={locale} t={t} tone={tone} />}
-        {variant === "about" && (
+        {layout === "mixed" && <MixedLayout written={written} videos={videos} t={t} tone={tone} />}
+        {layout === "written" && (
           <ul className="stage-3 mt-14 grid gap-12 md:grid-cols-3 md:gap-x-12">
-            {slots<WrittenItem>(writtenTestimonials, writtenSamples, 3).map((item, i) => (
-              <li key={item?.id ?? `slot-${i}`} className={cn(i === 1 && "md:mt-12", i === 2 && "md:mt-6")}>
-                <WrittenCard item={item} locale={locale} t={t} tone={tone} />
+            {written.map((item, i) => (
+              <li key={item?.id ?? `slot-${i}`} className={cn(i % 3 === 1 && "md:mt-12", i % 3 === 2 && "md:mt-6")}>
+                <WrittenCard item={item} t={t} tone={tone} />
               </li>
             ))}
           </ul>
         )}
-        {(variant === "services" || variant === "videos") && (
+        {layout === "video" && (
           <ul className="stage-4 mt-14 grid grid-cols-2 gap-x-7 gap-y-12 sm:gap-x-12 lg:grid-cols-4 lg:gap-x-14 lg:pb-12">
-            {slots<VideoItem>(videoTestimonials, videoSamples, 4).map((item, i) => (
+            {videos.map((item, i) => (
               <li key={item?.id ?? `slot-${i}`} className="lg:even:mt-12 lg:even:-mb-12">
-                <VideoStoryCard
-                  item={item}
-                  locale={locale}
-                  t={t}
-                  tone={tone}
-                  sizes="(min-width: 64rem) 22vw, 46vw"
-                />
+                <VideoStoryCard item={item} t={t} tone={tone} sizes="(min-width: 64rem) 22vw, 46vw" />
               </li>
             ))}
           </ul>
@@ -128,40 +114,29 @@ export function Testimonials({ locale, t, index, variant, tone = "light", surfac
   );
 }
 
-type WrittenItem = WrittenTestimonial | WrittenSample;
-type VideoItem = VideoTestimonial | VideoSample;
+type Slots = (Item | undefined)[];
 
-/** Real items first, then samples (or empty slots) up to `count`. Shows every real item if there are more. */
-function slots<T>(items: T[], samples: T[], count: number): (T | undefined)[] {
-  const fill = showSamples ? samples.slice(0, Math.max(0, count - items.length)) : [];
-  const shown = [...items, ...fill];
-  return Array.from({ length: Math.max(count, shown.length) }, (_, i) => shown[i]);
-}
-
-function HomeLayout({ locale, t, tone }: { locale: Locale; t: Dictionary; tone: Tone }) {
-  const written = slots<WrittenItem>(writtenTestimonials, writtenSamples, 2);
-  const [video] = slots<VideoItem>(videoTestimonials, videoSamples, 1);
+function MixedLayout({ written, videos: [video], t, tone }: { written: Slots; videos: Slots; t: UiTexts; tone: Tone }) {
   return (
     <div className="mt-14 grid gap-14 md:grid-cols-12 md:gap-x-12">
       <ul className="stage-1 grid gap-12 md:col-span-7 md:grid-rows-2">
         {written.map((item, i) => (
           <li key={item?.id ?? `slot-${i}`}>
-            <WrittenCard item={item} locale={locale} t={t} tone={tone} />
+            <WrittenCard item={item} t={t} tone={tone} />
           </li>
         ))}
       </ul>
       <div className="mx-auto w-full max-w-[17rem] [--side:-0.9] md:col-span-5 md:mx-0 md:max-w-[21rem] md:justify-self-end">
-        <VideoStoryCard item={video} locale={locale} t={t} tone={tone} sizes="(min-width: 48rem) 22rem, 80vw" large />
+        <VideoStoryCard item={video} t={t} tone={tone} sizes="(min-width: 48rem) 22rem, 80vw" large />
       </div>
     </div>
   );
 }
 
 /** "Case note" card: quote mark, the patient's words, credit and consent mark. */
-function WrittenCard({ item, locale, t, tone }: { item?: WrittenItem; locale: Locale; t: Dictionary; tone: Tone }) {
+function WrittenCard({ item, t, tone }: { item?: Item; t: UiTexts; tone: Tone }) {
   const tt = t.testimonials;
   const dark = tone === "dark";
-  const service = serviceName(locale, item?.serviceId);
 
   return (
     <figure className="h-full">
@@ -182,7 +157,7 @@ function WrittenCard({ item, locale, t, tone }: { item?: WrittenItem; locale: Lo
         </div>
 
         {item ? (
-          <blockquote className="mt-6 mb-8 text-lg leading-relaxed xl:text-xl xl:leading-relaxed">{item.quote[locale]}</blockquote>
+          <blockquote className="mt-6 mb-8 text-lg leading-relaxed xl:text-xl xl:leading-relaxed">{item.quote}</blockquote>
         ) : (
           <Redacted lines={[100, 96, 90, 48]} className="mt-7 mb-10" />
         )}
@@ -196,10 +171,10 @@ function WrittenCard({ item, locale, t, tone }: { item?: WrittenItem; locale: Lo
           {item ? (
             <>
               <span>
-                <span className="block font-semibold">{"author" in item ? item.author[locale] : tt.sample.author}</span>
-                {service && <span className={cn("text-xs", dark ? "text-mist" : "text-stone")}>{service}</span>}
+                <span className="block font-semibold">{item.author || tt.sample.author}</span>
+                {item.service && <span className={cn("text-xs", dark ? "text-mist" : "text-stone")}>{item.service}</span>}
               </span>
-              {"consentDate" in item ? (
+              {!("sample" in item) ? (
                 <span className="flex items-center gap-1.5 text-xs font-medium text-gold">
                   <ShieldCheck aria-hidden className="size-3.5" strokeWidth={2} />
                   {tt.consent}
@@ -220,22 +195,19 @@ function WrittenCard({ item, locale, t, tone }: { item?: WrittenItem; locale: Lo
 /** Video testimonial: scope-lens frame (click to play) with title and credit. */
 function VideoStoryCard({
   item,
-  locale,
   t,
   tone,
   sizes,
   large,
 }: {
-  item?: VideoItem;
-  locale: Locale;
-  t: Dictionary;
+  item?: Item;
+  t: UiTexts;
   tone: Tone;
   sizes: string;
   large?: boolean;
 }) {
   const tt = t.testimonials;
   const dark = tone === "dark";
-  const service = serviceName(locale, item?.serviceId);
 
   return (
     <figure className="depth" data-tilt="">
@@ -248,10 +220,10 @@ function VideoStoryCard({
         className="aspect-[9/16] [--cut:24px] [--depth:60px]"
         face={
           <VideoFrame
-            src={item && "src" in item ? item.src : null}
-            orientation={item && "src" in item ? item.orientation : undefined}
-            cover={item?.cover && picture(item.cover, locale)}
-            title={item ? item.title[locale] : tt.video}
+            src={item?.src ?? null}
+            orientation={item?.orientation}
+            cover={item?.cover ?? undefined}
+            title={item ? item.title : tt.video}
             playLabel={tt.play}
             plannedLabel={item ? tt.sample.video : tt.awaiting}
             tag={tt.video}
@@ -264,16 +236,16 @@ function VideoStoryCard({
       <figcaption className="mt-9 flex items-start justify-between gap-4">
         {item ? (
           <span>
-            <span className={cn("block font-display font-semibold", large ? "text-2xl" : "text-lg")}>{item.title[locale]}</span>
+            <span className={cn("block font-display font-semibold", large ? "text-2xl" : "text-lg")}>{item.title}</span>
             <span className={cn("mt-1 block text-sm", dark ? "text-mist" : "text-stone")}>
-              {"author" in item ? item.author[locale] : tt.sample.author}
-              {service ? ` · ${service}` : ""}
+              {item.author || tt.sample.author}
+              {item.service ? ` · ${item.service}` : ""}
             </span>
           </span>
         ) : (
           <Redacted lines={large ? [58, 34] : [72, 40]} className={cn("w-full", dark ? "text-ivory" : "text-ink")} />
         )}
-        {item && "consentDate" in item && (
+        {item && !("sample" in item) && (
           <span className="flex flex-none items-center gap-1.5 text-xs font-medium text-gold">
             <ShieldCheck aria-hidden className="size-3.5" strokeWidth={2} />
             {tt.consent}

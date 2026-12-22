@@ -1,59 +1,45 @@
 import Link from "next/link";
-import type { ImageKey } from "@/content/images";
-import { picture } from "@/lib/images";
+import { surfaceClass } from "@/lib/cms/sections";
 import { PortRing } from "@/components/brand/port-ring";
 import { Emphasis } from "@/components/ui/emphasis";
-import { pageHref, pages, type InnerPage } from "@/lib/site";
+import { pageHref, pages } from "@/lib/site";
 import { ContactDock } from "./contact-dock";
 import { HeroCover } from "./hero-cover";
 import type { SectionProps } from "./types";
-
-/** Cover photo of each page (keys in content/images.ts). */
-const photos: Record<InnerPage, ImageKey> = {
-  about: "hero-about",
-  services: "hero-services",
-  videos: "hero-videos",
-  articles: "hero-articles",
-  contact: "hero-contact",
-};
-
-type Props = SectionProps & {
-  page: InnerPage;
-  /** Surface of the section below, shown through the slanted bottom edge (default: the page's ivory). */
-  backing?: string;
-};
 
 /**
  * Header for the five inner pages: full-width cover photo, breadcrumb, page
  * number out of six, display heading and the contact panel.
  */
-export function PageHero({ locale, t, page, backing }: Props) {
-  const p = t.pages[page];
+export function PageHero({ site, data: p, page, id, below }: SectionProps<"page_hero">) {
+  const { locale, t } = site;
+  const label = site.pages[page]?.label ?? "";
   const number = String(pages.indexOf(page) + 1).padStart(2, "0");
   const total = String(pages.length).padStart(2, "0");
 
   return (
-    <div className={backing}>
+    // The section below shows through the slanted bottom edge.
+    <div className={below && below !== "ivory" ? surfaceClass[below] : undefined}>
       <section
-        id="top"
+        id={id}
         aria-labelledby="page-title"
         className="tone-dark edge-slant relative isolate overflow-clip bg-ink text-ivory [--slant:3.5vw]"
       >
-        <HeroCover photo={picture(photos[page], locale)} />
+        {p.image && <HeroCover photo={p.image} />}
 
         <div className="shell relative flex flex-col justify-end pt-[34svh] pb-[calc(3.5vw+3.5rem)] lg:min-h-[min(100svh,58rem)] lg:pt-36 lg:pb-[calc(3.5vw+4rem)]">
           <div className="lg:mt-auto lg:max-w-[64%]">
-            <nav aria-label={t.a11y.breadcrumb} className="anim-fade">
+            <nav aria-label={t.common.breadcrumb} className="anim-fade">
               <ol className="flex flex-wrap items-center gap-2 text-sm text-ivory/90">
                 <li>
                   <Link href={pageHref(locale, "home")} className="transition-colors hover:text-lemon">
-                    {t.nav.home}
+                    {t.common.breadcrumbHome}
                   </Link>
                 </li>
                 <li aria-hidden className="h-px w-5 bg-gold" />
                 <li>
                   <span aria-current="page" className="text-lemon">
-                    {p.label}
+                    {label}
                   </span>
                 </li>
               </ol>
@@ -66,7 +52,7 @@ export function PageHero({ locale, t, page, backing }: Props) {
                 <span className="text-gold-soft/70"> / {total}</span>
               </span>
               <span aria-hidden className="h-px w-8 bg-gold" />
-              {p.label}
+              {label}
             </p>
             <h1 id="page-title" className="t-page anim-fade mt-5 text-ivory [--delay:0.1s]">
               <Emphasis text={p.heading} />
@@ -74,9 +60,11 @@ export function PageHero({ locale, t, page, backing }: Props) {
             <p className="anim-fade mt-6 max-w-2xl text-lg leading-relaxed text-ivory/85 [--delay:0.18s]">{p.lead}</p>
           </div>
 
-          <div className="mt-12 lg:mt-16">
-            <ContactDock t={t} />
-          </div>
+          {p.show_dock && (
+            <div className="mt-12 lg:mt-16">
+              <ContactDock site={site} />
+            </div>
+          )}
         </div>
       </section>
     </div>

@@ -3,6 +3,9 @@ import type { Locale } from "@/content/types";
 /** Public origin of the site, used for canonical URLs, sitemap and structured data. */
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
+/** A path on this site as a full address; full addresses stay as they are. */
+export const absoluteUrl = (path: string) => (/^https?:/.test(path) ? path : `${siteUrl}${path}`);
+
 /** The six main pages, in navigation order. */
 export const pages = ["home", "about", "services", "videos", "articles", "contact"] as const;
 export type PageKey = (typeof pages)[number];

@@ -1,34 +1,35 @@
 import { Clock, Mail, MapPin, MessageCircle, Phone, Siren } from "lucide-react";
 import type { ReactNode } from "react";
-import { clinic } from "@/content/doctor";
-import { serviceCategories, services } from "@/content/services";
 import { Pending } from "@/components/ui/pending";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Slab } from "@/components/ui/slab";
-import { anchors } from "@/lib/site";
 import { AppointmentForm } from "./appointment-form";
-import type { IndexedSectionProps } from "./types";
+import type { SectionProps } from "./types";
 
 /** Contact page: clinic details, emergency note and the booking form. */
-export function Contact({ locale, t, index }: IndexedSectionProps) {
-  const c = t.contact;
+export function Contact({ site, data: c, id, index }: SectionProps<"contact_booking">) {
+  const { t, clinic, settings } = site;
   const pending = <Pending label={t.pending.short} />;
 
   const details: { icon: ReactNode; label: string; value: ReactNode }[] = [
     {
       icon: <Phone className="size-[18px]" strokeWidth={1.7} />,
-      label: c.details.phone,
-      value: clinic.phone ? (
-        <a href={`tel:${clinic.phone.replace(/\s/g, "")}`} dir="ltr" className="hover:underline">
-          {clinic.phone}
-        </a>
+      label: t.contact.phone,
+      value: clinic.phones.length ? (
+        <span className="flex flex-col items-start gap-1">
+          {clinic.phones.map((phone) => (
+            <a key={phone} href={`tel:${phone.replace(/[^+\d]/g, "")}`} dir="ltr" className="hover:underline">
+              {phone}
+            </a>
+          ))}
+        </span>
       ) : (
         pending
       ),
     },
     {
       icon: <MessageCircle className="size-[18px]" strokeWidth={1.7} />,
-      label: c.details.whatsapp,
+      label: t.contact.whatsapp,
       value: clinic.whatsapp ? (
         <a href={`https://wa.me/${clinic.whatsapp}`} dir="ltr" className="hover:underline" target="_blank" rel="noopener noreferrer">
           +{clinic.whatsapp}
@@ -39,17 +40,17 @@ export function Contact({ locale, t, index }: IndexedSectionProps) {
     },
     {
       icon: <MapPin className="size-[18px]" strokeWidth={1.7} />,
-      label: c.details.address,
-      value: clinic.address ? clinic.address[locale] : pending,
+      label: t.contact.address,
+      value: clinic.address ? <span className="whitespace-pre-line">{clinic.address}</span> : pending,
     },
     {
       icon: <Clock className="size-[18px]" strokeWidth={1.7} />,
-      label: c.details.hours,
-      value: clinic.hours ? clinic.hours[locale] : pending,
+      label: t.contact.hours,
+      value: clinic.hours ? <span className="whitespace-pre-line">{clinic.hours}</span> : pending,
     },
     {
       icon: <Mail className="size-[18px]" strokeWidth={1.7} />,
-      label: c.details.email,
+      label: t.contact.email,
       value: clinic.email ? (
         <a href={`mailto:${clinic.email}`} className="hover:underline">
           {clinic.email}
@@ -60,15 +61,10 @@ export function Contact({ locale, t, index }: IndexedSectionProps) {
     },
   ];
 
-  const categoryLabel = Object.fromEntries(serviceCategories.map((cat) => [cat.id, cat.label[locale]]));
-  const serviceOptions = services.map((service) => ({
-    id: service.id,
-    label: service.name[locale],
-    group: categoryLabel[service.category],
-  }));
+  const serviceOptions = site.services.map((service) => ({ id: service.id, label: service.name, group: service.categoryLabel }));
 
   return (
-    <section id={anchors.booking} aria-labelledby="contact-title" className="tone-gold relative isolate overflow-clip bg-gold text-ink">
+    <section id={id} aria-labelledby={`${id}-title`} className="tone-gold relative isolate overflow-clip bg-gold text-ink">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="brushed absolute inset-0" />
         <div className="absolute inset-0 bg-[radial-gradient(45%_60%_at_10%_90%,rgb(255_243_132/0.55),transparent_70%)] rtl:bg-[radial-gradient(45%_60%_at_90%_90%,rgb(255_243_132/0.55),transparent_70%)]" />
@@ -76,7 +72,7 @@ export function Contact({ locale, t, index }: IndexedSectionProps) {
 
       <div className="shell grid gap-14 py-24 lg:grid-cols-12 lg:gap-x-14 lg:py-32">
         <div className="lg:col-span-5">
-          <SectionHeading id="contact-title" index={index} eyebrow={c.eyebrow} title={c.title} tone="gold" />
+          <SectionHeading id={`${id}-title`} index={index} eyebrow={c.eyebrow} title={c.title} tone="gold" />
           <p className="mt-6 max-w-md text-lg text-ink/85">{c.intro}</p>
 
           <ul className="mt-10 divide-y divide-ink/15 border-y border-ink/15">
@@ -93,6 +89,7 @@ export function Contact({ locale, t, index }: IndexedSectionProps) {
             ))}
           </ul>
 
+          {c.emergency_title && (
           <div role="note" className="mt-10">
             <Slab
               shape="blade"
@@ -104,11 +101,12 @@ export function Contact({ locale, t, index }: IndexedSectionProps) {
             >
               <Siren aria-hidden className="mt-0.5 size-6 flex-none text-ink" strokeWidth={1.6} />
               <div>
-                <p className="font-semibold">{c.emergency.title}</p>
-                <p className="mt-1 text-sm text-ink/85">{c.emergency.text}</p>
+                <p className="font-semibold">{c.emergency_title}</p>
+                <p className="mt-1 text-sm text-ink/85">{c.emergency_text}</p>
               </div>
             </Slab>
           </div>
+          )}
         </div>
 
         <div className="[--side:-0.8] lg:col-span-7">
@@ -120,7 +118,17 @@ export function Contact({ locale, t, index }: IndexedSectionProps) {
             className="h-auto [--cut:32px] [--depth:60px]"
             faceClassName="grain bg-ink"
           >
-            <AppointmentForm labels={c.form} services={serviceOptions} whatsapp={clinic.whatsapp} />
+            {settings.booking.enabled ? (
+              <AppointmentForm
+                locale={site.locale}
+                labels={t.form}
+                services={serviceOptions}
+                save={settings.booking.save}
+                whatsapp={settings.booking.whatsapp ? clinic.whatsapp : null}
+              />
+            ) : (
+              <p className="tone-dark p-8 text-lg text-ivory sm:p-12">{t.form.off}</p>
+            )}
           </Slab>
         </div>
       </div>

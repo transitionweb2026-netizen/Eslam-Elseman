@@ -1,23 +1,18 @@
 import Image from "next/image";
-import { careStages } from "@/content/care-pathway";
 import { PortRing } from "@/components/brand/port-ring";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Slab } from "@/components/ui/slab";
-import { picture } from "@/lib/images";
-import type { IndexedSectionProps } from "./types";
+import type { SectionProps } from "./types";
 
 /**
- * About page: four stages of surgical care as a folding screen. On desktop the
- * four panels are joined and unfold while the page scrolls (.screen in app/depth.css).
- * Photos show places and equipment only (see content/care-pathway.ts).
+ * Numbered photos as a folding screen. On desktop the panels are joined and
+ * unfold while the page scrolls (.screen in app/depth.css).
  */
-export function CarePathway({ locale, t, index }: IndexedSectionProps) {
-  const c = t.carePathway;
-
+export function CarePathway({ data: c, id, index }: SectionProps<"image_gallery">) {
   return (
     <section
-      id="care-pathway"
-      aria-labelledby="care-pathway-title"
+      id={id}
+      aria-labelledby={`${id}-title`}
       className="tone-dark grain relative isolate overflow-clip bg-ink text-ivory"
     >
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
@@ -29,13 +24,13 @@ export function CarePathway({ locale, t, index }: IndexedSectionProps) {
 
       <div className="shell py-24 lg:py-32">
         <div className="reveal grid items-end gap-6 lg:grid-cols-12 lg:gap-x-12">
-          <SectionHeading id="care-pathway-title" index={index} eyebrow={c.eyebrow} title={c.title} tone="dark" className="lg:col-span-7" />
+          <SectionHeading id={`${id}-title`} index={index} eyebrow={c.eyebrow} title={c.title} tone="dark" className="lg:col-span-7" />
           <p className="max-w-md text-lg text-mist lg:col-span-5 lg:pb-2">{c.intro}</p>
         </div>
 
         <ol className="screen mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:mt-20 lg:grid-cols-4 lg:gap-x-0">
-          {careStages.map((stage, i) => {
-            const photo = picture(stage.image, locale);
+          {c.items.map((stage, i) => {
+            const photo = stage.image;
             return (
               <li key={stage.id}>
                 <figure>
@@ -48,15 +43,17 @@ export function CarePathway({ locale, t, index }: IndexedSectionProps) {
                     faceClassName="bg-ink-2"
                     face={
                       <>
-                        <Image
-                          src={photo.src}
-                          alt={photo.alt}
-                          fill
-                          placeholder="blur"
-                          sizes="(min-width: 64rem) 26vw, (min-width: 40rem) 50vw, 100vw"
-                          className="slab__pic object-cover"
-                          style={{ objectPosition: photo.position }}
-                        />
+                        {photo && (
+                          <Image
+                            src={photo.src}
+                            alt={photo.alt}
+                            fill
+                            placeholder="blur"
+                            sizes="(min-width: 64rem) 26vw, (min-width: 40rem) 50vw, 100vw"
+                            className="slab__pic object-cover"
+                            style={{ objectPosition: photo.position }}
+                          />
+                        )}
                         <div aria-hidden className="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/5 to-ink/25" />
                         <div aria-hidden className="absolute inset-3 border border-lemon/35" />
                       </>
@@ -69,9 +66,9 @@ export function CarePathway({ locale, t, index }: IndexedSectionProps) {
                   <figcaption className="mt-8 lg:px-5">
                     <p className="flex items-center gap-2.5 font-display text-xl font-semibold text-ivory">
                       <PortRing className="size-4" />
-                      {stage.title[locale]}
+                      {stage.title}
                     </p>
-                    <p className="mt-2 text-sm leading-relaxed text-mist">{stage.text[locale]}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-mist">{stage.text}</p>
                   </figcaption>
                 </figure>
               </li>

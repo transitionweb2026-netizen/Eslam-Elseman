@@ -1,9 +1,9 @@
 "use client";
 
-import type { MediaTopic } from "@/content/media";
 import type { TopicOption } from "@/lib/media";
 
-export type TopicValue = MediaTopic | "all";
+/** Slug of a topic, or "all". */
+export type TopicValue = string;
 
 /** Chip row for filtering a media library by topic. */
 export function TopicFilter({
@@ -21,7 +21,7 @@ export function TopicFilter({
   total: number;
   label: string;
 }) {
-  const options = [{ id: "all" as const, label: allLabel, count: total }, ...topics];
+  const options = [{ id: "all", label: allLabel, count: total }, ...topics];
   return (
     <div role="group" aria-label={label} className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-2 sm:mx-0 sm:flex-wrap sm:px-0">
       {options.map((option) => (

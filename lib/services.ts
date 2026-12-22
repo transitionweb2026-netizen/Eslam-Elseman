@@ -1,14 +1,15 @@
-import type { Dictionary } from "@/content/dictionaries/ar";
-import { serviceCategories, services, type ServiceCategory } from "@/content/services";
-import type { Locale } from "@/content/types";
-import { picture, type Picture } from "./images";
-import { anchors, pageHref } from "./site";
+import type { UiTexts } from "@/lib/cms/interface-texts";
+import type { Picture } from "./images";
 
 /** A procedure resolved for one locale — the serializable shape the cards and popup use. */
 export type ServiceItem = {
+  /** Id of the content item, used by sections that pick procedures. */
+  recordId: string;
+  /** Name in addresses, e.g. ?procedure=thyroid. */
   id: string;
   number: string;
-  category: ServiceCategory;
+  /** Slug of its specialty. */
+  category: string;
   categoryLabel: string;
   name: string;
   summary: string;
@@ -19,62 +20,20 @@ export type ServiceItem = {
   facts: { label: string; value: string }[];
   benefits: string[];
   faq: { q: string; a: string }[];
-  /** Booking form with this procedure preselected. */
+  gallery: Picture[];
+  bookLabel: string;
+  /** Booking form with this procedure preselected, unless another destination is set. */
   bookHref: string;
 };
 
-export type CategoryOption = { id: ServiceCategory; label: string; count: number };
+export type CategoryOption = { id: string; label: string; count: number };
 
 /** Labels shared by every procedure card and popup. */
-export type ServiceLabels = Dictionary["services"]["modal"] & {
-  open: string;
-  close: string;
-  unconfirmed: string;
-  help: Dictionary["services"]["help"];
-};
+export type ServiceLabels = UiTexts["popup"] & { open: string; close: string; unconfirmed: string };
 
-export function serviceLabels(t: Dictionary): ServiceLabels {
-  return {
-    ...t.services.modal,
-    open: t.services.open,
-    close: t.a11y.close,
-    unconfirmed: t.pending.unconfirmed,
-    help: t.services.help,
-  };
-}
-
-export function serviceItems(locale: Locale, t: Dictionary): ServiceItem[] {
-  const factLabels = t.services.modal.factLabels;
-  const categoryLabel = (id: ServiceCategory) => serviceCategories.find((c) => c.id === id)?.label[locale] ?? id;
-
-  return services.map((service, i) => {
-    const { details } = service;
-    return {
-      id: service.id,
-      number: String(i + 1).padStart(2, "0"),
-      category: service.category,
-      categoryLabel: categoryLabel(service.category),
-      name: service.name[locale],
-      summary: service.summary[locale],
-      confirmed: service.confirmed,
-      image: picture(service.image, locale),
-      overview: details.overview[locale],
-      steps: details.steps[locale],
-      facts: (Object.keys(factLabels) as (keyof typeof factLabels)[]).map((key) => ({
-        label: factLabels[key],
-        value: details.facts[key][locale],
-      })),
-      benefits: details.benefits[locale],
-      faq: details.faq.map((item) => ({ q: item.q[locale], a: item.a[locale] })),
-      bookHref: pageHref(locale, "contact", { query: { service: service.id }, hash: anchors.booking }),
-    };
-  });
-}
-
-export function categoryOptions(locale: Locale): CategoryOption[] {
-  return serviceCategories.map((c) => ({
-    id: c.id,
-    label: c.label[locale],
-    count: services.filter((service) => service.category === c.id).length,
-  }));
-}
+export const serviceLabels = (t: UiTexts): ServiceLabels => ({
+  ...t.popup,
+  open: t.services.open,
+  close: t.common.close,
+  unconfirmed: t.pending.unconfirmed,
+});

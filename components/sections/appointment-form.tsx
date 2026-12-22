@@ -1,29 +1,31 @@
 "use client";
 
-import { Check, ChevronDown, Copy, ShieldCheck } from "lucide-react";
+import { Check, ChevronDown, Copy, ShieldCheck, TriangleAlert } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useId, useRef, useState, type FormEvent } from "react";
-import type { Dictionary } from "@/content/dictionaries/ar";
+import { Suspense, useEffect, useId, useRef, useState, useTransition, type FormEvent } from "react";
+import type { Locale } from "@/content/types";
 import { BladeButton } from "@/components/ui/blade-button";
+import { submitBooking } from "@/lib/booking/action";
+import { parseBooking, toLatinDigits } from "@/lib/booking/validate";
 import { cn } from "@/lib/cn";
+import type { UiTexts } from "@/lib/cms/interface-texts";
 
-type Labels = Dictionary["contact"]["form"];
+type Labels = UiTexts["form"];
 type TimeKey = keyof Labels["times"];
 
 type Props = {
+  locale: Locale;
   labels: Labels;
   services: { id: string; label: string; group: string }[];
-  /** Clinic WhatsApp number (digits only). While null, the message can only be copied. */
+  /** Send requests to the clinic's dashboard. Otherwise a WhatsApp message is prepared on the device. */
+  save: boolean;
+  /** Clinic WhatsApp number (digits only), or null while it is missing or switched off. */
   whatsapp: string | null;
 };
 
 const TIMES: TimeKey[] = ["any", "morning", "evening"];
 
-/** Convert Arabic-Indic and Persian digits so phone validation accepts them. */
-const toLatinDigits = (value: string) =>
-  value
-    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+type Result = { kind: "message" | "saved"; message: string; sent: boolean };
 
 const fieldClass =
   "mt-2 block w-full rounded-none border-0 border-b border-ink-3 bg-transparent px-0 py-3 text-base text-ivory placeholder:text-mist/45 transition-[border-color,box-shadow] duration-300 focus:border-lemon focus:shadow-[0_1px_0_0_var(--color-lemon)] focus:outline-none aria-invalid:border-[#ff9d7a]";
@@ -47,14 +49,20 @@ function FormFromUrl(props: Props) {
   return <FormView key={initialService} {...props} initialService={initialService} />;
 }
 
-function FormView({ labels, services, whatsapp, initialService }: Props & { initialService: string }) {
+function FormView({ locale, labels, services, save, whatsapp, initialService }: Props & { initialService: string }) {
   const uid = useId();
   const nameRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
   const [service, setService] = useState(initialService);
   const [errors, setErrors] = useState<{ name?: string; phone?: string }>({});
-  const [result, setResult] = useState<{ message: string; sent: boolean } | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [sending, startSending] = useTransition();
+  const openedAt = useRef(0);
+  useEffect(() => {
+    openedAt.current = Date.now();
+  }, []);
 
   const groups = Array.from(new Set(services.map((s) => s.group)));
 
@@ -67,17 +75,15 @@ function FormView({ labels, services, whatsapp, initialService }: Props & { init
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const name = String(data.get("name") ?? "").trim();
+    const { value, errors: invalid } = parseBooking({ ...Object.fromEntries(data), service });
+    const { name, notes, time } = value;
     const phone = toLatinDigits(String(data.get("phone") ?? "").trim());
-    const digits = phone.replace(/\D/g, "");
-    const notes = String(data.get("notes") ?? "").trim();
-    const rawTime = String(data.get("time") ?? "any");
-    const time: TimeKey = rawTime in labels.times ? (rawTime as TimeKey) : "any";
 
     const nextErrors: typeof errors = {};
-    if (name.length < 2) nextErrors.name = labels.errors.name;
-    if (digits.length < 8 || digits.length > 15) nextErrors.phone = labels.errors.phone;
+    if (invalid.name) nextErrors.name = labels.errors.name;
+    if (invalid.phone) nextErrors.phone = labels.errors.phone;
     setErrors(nextErrors);
+    setProblem(null);
     if (nextErrors.name) return nameRef.current?.focus();
     if (nextErrors.phone) return phoneRef.current?.focus();
 
@@ -93,13 +99,25 @@ function FormView({ labels, services, whatsapp, initialService }: Props & { init
     if (notes) lines.push(`${m.notes}: ${notes}`);
     const message = lines.join("\n");
 
-    let sent = false;
-    if (whatsapp) {
-      window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
-      sent = true;
-    }
     setCopied(false);
-    setResult({ message, sent });
+    if (save) {
+      startSending(async () => {
+        const answer = await submitBooking(locale, {
+          ...value,
+          website: String(data.get("website") ?? ""),
+          elapsed: Date.now() - openedAt.current,
+        }).catch(() => ({ ok: false, reason: "failed" }) as const);
+        if (answer.ok) setResult({ kind: "saved", message, sent: false });
+        else setProblem(answer.reason === "limited" ? labels.tooMany : labels.failed);
+      });
+      return;
+    }
+    if (whatsapp) openWhatsApp(message);
+    setResult({ kind: "message", message, sent: whatsapp !== null });
+  }
+
+  function openWhatsApp(message: string) {
+    window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
   }
 
   async function copyMessage() {
@@ -204,39 +222,80 @@ function FormView({ labels, services, whatsapp, initialService }: Props & { init
           <legend className="text-xs font-medium text-mist">{labels.time}</legend>
           <div className="mt-3 flex flex-wrap gap-2">
             {TIMES.map((key) => (
-              <label key={key} className="relative">
-                <input type="radio" name="time" value={key} defaultChecked={key === "any"} className="peer sr-only" />
-                <span className="block cursor-pointer border border-ink-3 px-4 py-2 text-sm text-ivory transition-colors duration-300 peer-checked:border-lemon peer-checked:bg-lemon peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-lemon hover:border-gold">
-                  {labels.times[key]}
-                </span>
-              </label>
+              <Choice key={key} name="time" value={key} checked={key === "any"} label={labels.times[key]} />
             ))}
           </div>
         </fieldset>
+
+        {save && (
+          <fieldset className="sm:col-span-2">
+            <legend className="text-xs font-medium text-mist">{labels.contact}</legend>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {(["whatsapp", "phone"] as const).map((key) => (
+                <Choice key={key} name="contact" value={key} checked={key === "whatsapp"} label={labels.contacts[key]} />
+              ))}
+            </div>
+          </fieldset>
+        )}
 
         <label className="block sm:col-span-2">
           <span className="text-xs font-medium text-mist">{labels.notes}</span>
           <textarea
             name="notes"
             rows={3}
+            maxLength={2000}
             placeholder={labels.notesPlaceholder}
             className={cn(fieldClass, "resize-y")}
           />
         </label>
       </div>
 
+      {save && (
+        // Left empty by people; filled in by many bots
+        <div aria-hidden className="absolute -start-[200vw] size-px overflow-hidden">
+          <label>
+            Website
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" />
+          </label>
+        </div>
+      )}
+
       <div className="mt-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-        <BladeButton type="submit" size="lg" className="sm:shrink-0 sm:whitespace-nowrap">
-          {labels.submit}
+        <BladeButton type="submit" size="lg" disabled={sending} className="sm:shrink-0 sm:whitespace-nowrap">
+          {sending ? labels.sending : save ? labels.submitSave : labels.submit}
         </BladeButton>
         <p className="flex max-w-xs items-start gap-2 text-xs leading-relaxed text-mist">
           <ShieldCheck aria-hidden className="mt-0.5 size-4 flex-none text-gold" strokeWidth={1.7} />
-          {labels.privacy}
+          {save ? labels.privacySave : labels.privacy}
         </p>
       </div>
 
       <div role="status" aria-live="polite">
-        {result && (
+        {problem && (
+          <p className="anim-fade mt-8 flex items-start gap-3 border border-[#ff9d7a]/60 bg-ink-2 p-5 text-sm">
+            <TriangleAlert aria-hidden className="mt-0.5 size-4 flex-none text-[#ff9d7a]" strokeWidth={2} />
+            {problem}
+          </p>
+        )}
+        {result?.kind === "saved" && (
+          <div className="anim-fade mt-8 border border-dashed border-lemon/50 bg-ink-2 p-5">
+            <p className="flex items-center gap-2 font-semibold text-lemon">
+              <Check aria-hidden className="size-4" strokeWidth={2.2} />
+              {labels.saved}
+            </p>
+            <p className="mt-2 text-sm text-mist">{labels.savedText}</p>
+            {whatsapp && (
+              <button
+                type="button"
+                onClick={() => openWhatsApp(result.message)}
+                className="mt-4 text-sm font-medium text-lemon underline underline-offset-4"
+              >
+                {labels.whatsappToo}
+              </button>
+            )}
+          </div>
+        )}
+        {result?.kind === "message" && (
           <div className="anim-fade mt-8 border border-dashed border-lemon/50 bg-ink-2 p-5">
             <p className="flex items-center gap-2 font-semibold text-lemon">
               <Check aria-hidden className="size-4" strokeWidth={2.2} />
@@ -258,5 +317,16 @@ function FormView({ labels, services, whatsapp, initialService }: Props & { init
         )}
       </div>
     </form>
+  );
+}
+
+function Choice({ name, value, checked, label }: { name: string; value: string; checked: boolean; label: string }) {
+  return (
+    <label className="relative">
+      <input type="radio" name={name} value={value} defaultChecked={checked} className="peer sr-only" />
+      <span className="block cursor-pointer border border-ink-3 px-4 py-2 text-sm text-ivory transition-colors duration-300 peer-checked:border-lemon peer-checked:bg-lemon peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-lemon hover:border-gold">
+        {label}
+      </span>
+    </label>
   );
 }

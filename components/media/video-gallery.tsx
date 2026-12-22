@@ -1,15 +1,15 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import type { TopicOption, VideoItem } from "@/lib/media";
+import type { TopicOption, VideoItem, VideoLabels } from "@/lib/media";
 import { cn } from "@/lib/cn";
 import { TopicFilter, type TopicValue } from "./topic-filter";
 import { VideoCard } from "./video-card";
-import { VideoModal, type VideoModalLabels } from "./video-modal";
+import { VideoModal } from "./video-modal";
 
 type Props = {
   items: VideoItem[];
-  labels: VideoModalLabels;
+  labels: VideoLabels;
   bookHref: string;
   /** Topic filter chips (videos page). */
   filter?: { label: string; all: string; topics: TopicOption[] };

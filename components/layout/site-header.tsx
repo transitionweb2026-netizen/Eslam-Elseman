@@ -4,20 +4,24 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type MouseEvent } from "react";
-import type { Dictionary } from "@/content/dictionaries/ar";
 import type { Locale } from "@/content/types";
 import { BladeButton } from "@/components/ui/blade-button";
-import { anchors, brandImages, pageHref, pagePath, pages, type PageKey } from "@/lib/site";
+import type { UiTexts } from "@/lib/cms/interface-texts";
+import type { NavItem } from "@/lib/cms/site";
+import { pageHref } from "@/lib/site";
 import { cn } from "@/lib/cn";
 
 type Props = {
   locale: Locale;
-  other: Locale;
+  /** Null while the site has one language. */
+  other: Locale | null;
   name: string;
   specialty: string;
-  nav: Dictionary["nav"];
-  a11y: Dictionary["a11y"];
-  language: Dictionary["language"];
+  mark: { src: string; width: number; height: number };
+  items: NavItem[];
+  button: NavItem | null;
+  common: UiTexts["common"];
+  language: UiTexts["language"];
 };
 
 const subscribeScroll = (onChange: () => void) => {
@@ -27,19 +31,19 @@ const subscribeScroll = (onChange: () => void) => {
 const getScrolled = () => window.scrollY > 24;
 const getScrolledServer = () => false;
 
-/** Which of the six pages a pathname belongs to. */
-function currentPage(pathname: string, locale: Locale): PageKey | null {
-  const rest = pathname.slice(locale.length + 1).replace(/\/$/, "");
-  return pages.find((page) => pagePath[page] === rest) ?? null;
+/** "/ar/articles/x" -> "/articles": the page a pathname belongs to. */
+function currentPath(pathname: string, locale: Locale) {
+  const [, first = ""] = pathname.slice(locale.length + 1).split("/");
+  return `/${first}`;
 }
 
-export function SiteHeader({ locale, other, name, specialty, nav, a11y, language }: Props) {
+export function SiteHeader({ locale, other, name, specialty, mark, items, button, common, language }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const scrolled = useSyncExternalStore(subscribeScroll, getScrolled, getScrolledServer);
   const [open, setOpen] = useState(false);
 
-  const active = currentPage(pathname, locale);
+  const active = currentPath(pathname, locale);
   // The same page in the other language.
   const otherHref = `/${other}${pathname.slice(locale.length + 1)}`;
 
@@ -68,7 +72,6 @@ export function SiteHeader({ locale, other, name, specialty, nav, a11y, language
   }, [open]);
 
   const solid = scrolled || open;
-  const bookHref = pageHref(locale, "contact", { hash: anchors.booking });
 
   return (
     <>
@@ -76,7 +79,7 @@ export function SiteHeader({ locale, other, name, specialty, nav, a11y, language
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60] focus:bg-lemon focus:px-4 focus:py-2 focus:text-ink"
       >
-        {a11y.skip}
+        {common.skip}
       </a>
 
       <header
@@ -94,13 +97,13 @@ export function SiteHeader({ locale, other, name, specialty, nav, a11y, language
           <Link
             href={pageHref(locale, "home")}
             className="group flex min-w-0 items-center gap-3"
-            aria-label={`${name} — ${a11y.home}`}
+            aria-label={`${name} — ${common.home}`}
             onClick={() => setOpen(false)}
           >
             <Image
-              src={brandImages.mark.src}
-              width={brandImages.mark.width}
-              height={brandImages.mark.height}
+              src={mark.src}
+              width={mark.width}
+              height={mark.height}
               alt=""
               sizes="44px"
               className="w-10 flex-none transition-transform duration-500 group-hover:-rotate-6 lg:w-11"
@@ -113,16 +116,16 @@ export function SiteHeader({ locale, other, name, specialty, nav, a11y, language
             </span>
           </Link>
 
-          <nav aria-label={a11y.primaryNav} className="ms-auto hidden lg:block">
+          <nav aria-label={common.primaryNav} className="ms-auto hidden lg:block">
             <ul className="flex items-center">
-              {pages.map((page) => (
-                <li key={page}>
+              {items.map((item) => (
+                <li key={item.id}>
                   <Link
-                    href={pageHref(locale, page)}
-                    aria-current={active === page ? "page" : undefined}
+                    href={item.href}
+                    aria-current={active === item.path ? "page" : undefined}
                     className="group relative block px-3 py-2 text-sm text-ivory/80 transition-colors hover:text-lemon aria-[current]:text-lemon xl:px-3.5"
                   >
-                    {nav[page]}
+                    {item.label}
                     <span
                       aria-hidden
                       className="absolute inset-x-3 -bottom-px h-px origin-center scale-x-0 bg-lemon transition-transform duration-500 ease-[var(--ease-surgical)] group-hover:scale-x-100 group-aria-[current]:scale-x-100 xl:inset-x-3.5"
@@ -134,6 +137,7 @@ export function SiteHeader({ locale, other, name, specialty, nav, a11y, language
           </nav>
 
           <div className="ms-auto flex flex-none items-center gap-2.5 lg:ms-3">
+            {other && (
             <a
               href={otherHref}
               hrefLang={other}
@@ -144,14 +148,17 @@ export function SiteHeader({ locale, other, name, specialty, nav, a11y, language
             >
               {language.switchShort}
             </a>
-            <BladeButton href={bookHref} size="sm" className="hidden sm:inline-flex lg:hidden xl:inline-flex">
-              {nav.book}
-            </BladeButton>
+            )}
+            {button && (
+              <BladeButton href={button.href} size="sm" className="hidden sm:inline-flex lg:hidden xl:inline-flex">
+                {button.label}
+              </BladeButton>
+            )}
             <button
               type="button"
               aria-expanded={open}
               aria-controls="mobile-menu"
-              aria-label={open ? a11y.menuClose : a11y.menuOpen}
+              aria-label={open ? common.menuClose : common.menuOpen}
               onClick={() => setOpen((value) => !value)}
               className="cut-blade relative grid size-10 place-items-center bg-gold text-ink [--cut:8px] lg:hidden"
             >
@@ -191,11 +198,11 @@ export function SiteHeader({ locale, other, name, specialty, nav, a11y, language
         )}
       >
         <div aria-hidden className="pointer-events-none absolute -end-24 top-24 size-72 rounded-full bg-gold/10 blur-3xl" />
-        <nav aria-label={a11y.primaryNav} className="shell relative flex min-h-full flex-col pt-28 pb-10">
+        <nav aria-label={common.primaryNav} className="shell relative flex min-h-full flex-col pt-28 pb-10">
           <ol>
-            {pages.map((page, i) => (
+            {items.map((item, i) => (
               <li
-                key={page}
+                key={item.id}
                 className={cn(
                   "transition-[opacity,translate] duration-500 ease-[var(--ease-surgical)]",
                   open ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0",
@@ -203,23 +210,26 @@ export function SiteHeader({ locale, other, name, specialty, nav, a11y, language
                 style={{ transitionDelay: open ? `${80 + i * 45}ms` : "0ms" }}
               >
                 <Link
-                  href={pageHref(locale, page)}
+                  href={item.href}
                   onClick={() => setOpen(false)}
-                  aria-current={active === page ? "page" : undefined}
+                  aria-current={active === item.path ? "page" : undefined}
                   className="group flex items-baseline gap-4 border-b border-ink-3 py-4 aria-[current]:text-lemon"
                 >
                   <span className="num w-8 text-lg text-gold">{String(i + 1).padStart(2, "0")}</span>
                   <span className="font-display text-[1.7rem] leading-snug transition-colors group-hover:text-lemon">
-                    {nav[page]}
+                    {item.label}
                   </span>
                 </Link>
               </li>
             ))}
           </ol>
           <div className="mt-auto flex flex-col gap-4 pt-10">
-            <BladeButton href={bookHref} block size="lg" onClick={() => setOpen(false)}>
-              {nav.book}
-            </BladeButton>
+            {button && (
+              <BladeButton href={button.href} block size="lg" onClick={() => setOpen(false)}>
+                {button.label}
+              </BladeButton>
+            )}
+            {other && (
             <a
               href={otherHref}
               hrefLang={other}
@@ -229,6 +239,7 @@ export function SiteHeader({ locale, other, name, specialty, nav, a11y, language
             >
               {language.switchTo}
             </a>
+            )}
           </div>
         </nav>
       </div>

@@ -4,8 +4,7 @@ import { cn } from "@/lib/cn";
 
 /**
  * The full-width photo behind a hero. Decorative: the copy carries the meaning.
- * Styles and motion live in app/hero.css. To change a page's photo, edit its
- * `home-hero` / `hero-…` entry in content/images.ts.
+ * Styles and motion live in app/hero.css.
  */
 export function HeroCover({ photo }: { photo: Picture }) {
   return (

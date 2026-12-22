@@ -2,24 +2,19 @@ import { PortRing } from "@/components/brand/port-ring";
 import { ScalpelRule } from "@/components/brand/scalpel-rule";
 import { BladeButton } from "@/components/ui/blade-button";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { anchors, pageHref } from "@/lib/site";
+import { surfaceClass } from "@/lib/cms/sections";
 import { cn } from "@/lib/cn";
-import type { IndexedSectionProps } from "./types";
+import type { SectionProps } from "./types";
 
-type Props = IndexedSectionProps & {
-  /** Surface colour of the section above, which shows through the chamfered corner. */
-  backing?: string;
-};
+const columns = ["", "lg:grid-cols-1", "lg:grid-cols-2", "lg:grid-cols-3", "lg:grid-cols-4", "lg:grid-cols-5"];
 
-export function Journey({ locale, t, index, backing = "bg-lemon" }: Props) {
-  const j = t.journey;
-
+export function Journey({ data: j, id, index, above }: SectionProps<"journey">) {
   return (
-    // The backing shows through the chamfered corner, continuing the section above.
-    <div className={backing}>
+    // The section above shows through the chamfered corner.
+    <div className={above ? surfaceClass[above] : undefined}>
     <section
-      id="journey"
-      aria-labelledby="journey-title"
+      id={id}
+      aria-labelledby={`${id}-title`}
       className="tone-dark grain cut-ts relative isolate overflow-hidden bg-ink text-ivory [--cut:clamp(48px,8vw,140px)]"
     >
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
@@ -32,7 +27,7 @@ export function Journey({ locale, t, index, backing = "bg-lemon" }: Props) {
       <div className="shell py-24 lg:py-32">
         <div className="reveal grid items-end gap-6 lg:grid-cols-12 lg:gap-x-12">
           <SectionHeading
-            id="journey-title"
+            id={`${id}-title`}
             index={index}
             eyebrow={j.eyebrow}
             title={j.title}
@@ -46,12 +41,12 @@ export function Journey({ locale, t, index, backing = "bg-lemon" }: Props) {
           {/* Desktop timeline: the scalpel line runs through the middle row */}
           <ScalpelRule tone="dark" className="draw-x absolute inset-x-0 top-1/2 hidden -translate-y-1/2 lg:flex" />
 
-          <ol className="relative grid gap-0 lg:h-[30rem] lg:grid-cols-5 lg:gap-6 lg:ps-16">
+          <ol className={cn("relative grid gap-0 lg:h-[30rem] lg:gap-6 lg:ps-16", columns[Math.min(j.steps.length, 5)])}>
             {j.steps.map((step, i) => {
               const above = i % 2 === 0;
               return (
                 <li
-                  key={step.title}
+                  key={step.id}
                   className="relative grid grid-cols-[2.5rem_1fr] gap-4 pb-10 last:pb-0 lg:grid-cols-1 lg:grid-rows-[1fr_3rem_1fr] lg:gap-0 lg:pb-0"
                 >
                   {/* mobile spine */}
@@ -85,11 +80,13 @@ export function Journey({ locale, t, index, backing = "bg-lemon" }: Props) {
           </ol>
         </div>
 
-        <div className="mt-16 flex lg:mt-20 lg:justify-end">
-          <BladeButton href={pageHref(locale, "contact", { hash: anchors.booking })} size="lg">
-            {j.cta}
-          </BladeButton>
-        </div>
+        {j.cta_href && j.cta_label && (
+          <div className="mt-16 flex lg:mt-20 lg:justify-end">
+            <BladeButton href={j.cta_href} size="lg">
+              {j.cta_label}
+            </BladeButton>
+          </div>
+        )}
       </div>
     </section>
     </div>

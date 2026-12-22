@@ -1,13 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { serviceCategories, services, type ServiceCategory } from "@/content/services";
-import { picture } from "@/lib/images";
 import { PortRing } from "@/components/brand/port-ring";
 import { Slab } from "@/components/ui/slab";
 import { anchors, pageHref } from "@/lib/site";
 import { cn } from "@/lib/cn";
-import type { SectionProps } from "./types";
+import type { Site } from "@/lib/cms/site";
+import { SpecialtyIcon } from "./specialty-icon";
 
 /** Each block has its own material, so the row reads as a set of different instruments. */
 const surfaces = [
@@ -69,28 +68,30 @@ const surfaces = [
   },
 ] as const;
 
-type Props = SectionProps & {
+type Props = {
+  site: Site;
+  /** Prefix for heading ids, unique on the page. */
+  id: string;
   className?: string;
   /** h3 under a section heading; h4 when nested one level deeper. */
   headingLevel?: "h3" | "h4";
 };
 
 /**
- * The four areas of care, each linking to the procedure index pre-filtered
- * to that area. Procedure names come from content/services.ts.
+ * The areas of care, each linking to the procedure index pre-filtered to that
+ * area. Specialties and procedures are managed in the dashboard.
  */
-export function SpecialtyAreas({ locale, t, className, headingLevel: Heading = "h3" }: Props) {
-  const areas = t.specialties.areas;
+export function SpecialtyAreas({ site, id, className, headingLevel: Heading = "h3" }: Props) {
+  const { locale, t } = site;
 
   return (
     <ul className={cn("stage-4 grid gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-4 lg:items-start lg:gap-x-12", className)}>
-      {serviceCategories.map((category, i) => {
+      {site.specialties.map((specialty, i) => {
         const s = surfaces[i % surfaces.length];
-        const items = services.filter((service) => service.category === category.id);
-        const photo = picture(category.image, locale);
-        const titleId = `area-${category.id}`;
+        const photo = specialty.image;
+        const titleId = `${id}-area-${specialty.slug}`;
         return (
-          <li key={category.id} className={s.offset}>
+          <li key={specialty.id} className={s.offset}>
             <article aria-labelledby={titleId}>
               <Slab
                 shape="te"
@@ -101,11 +102,11 @@ export function SpecialtyAreas({ locale, t, className, headingLevel: Heading = "
                 contentClassName="min-h-[27rem] p-7"
                 hit={
                   <Link
-                    href={pageHref(locale, "services", { query: { category: category.id }, hash: anchors.procedures })}
+                    href={pageHref(locale, "services", { query: { category: specialty.slug }, hash: anchors.procedures })}
                     className="slab__hit"
                   >
                     <span className="sr-only">
-                      {areas.view} — {category.label[locale]}
+                      {t.services.view} — {specialty.name}
                     </span>
                   </Link>
                 }
@@ -115,8 +116,8 @@ export function SpecialtyAreas({ locale, t, className, headingLevel: Heading = "
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <span className={cn("cut-blade rise px-2.5 py-1 text-xs font-semibold [--cut:6px]", s.badge)}>
-                    <span className="num me-1 not-italic">{String(items.length).padStart(2, "0")}</span>
-                    {areas.count}
+                    <span className="num me-1 not-italic">{String(specialty.services.length).padStart(2, "0")}</span>
+                    {t.services.count}
                   </span>
                 </div>
 
@@ -144,15 +145,16 @@ export function SpecialtyAreas({ locale, t, className, headingLevel: Heading = "
                 </div>
 
                 <Heading id={titleId} className="t-card mt-8">
-                  {category.label[locale]}
+                  <SpecialtyIcon name={specialty.icon} />
+                  {specialty.name}
                 </Heading>
-                <p className={cn("mt-3 text-sm leading-relaxed", s.text)}>{areas.items[category.id as ServiceCategory]}</p>
+                <p className={cn("mt-3 text-sm leading-relaxed", s.text)}>{specialty.description}</p>
 
                 <ul className="mt-6 space-y-2.5">
-                  {items.map((service) => (
-                    <li key={service.id} className={cn("flex items-start gap-2.5 text-sm", s.item)}>
+                  {specialty.services.map((name) => (
+                    <li key={name} className={cn("flex items-start gap-2.5 text-sm", s.item)}>
                       <PortRing className="mt-1 size-3" core={s.core} ring={s.ring} />
-                      {service.name[locale]}
+                      {name}
                     </li>
                   ))}
                 </ul>
@@ -162,7 +164,7 @@ export function SpecialtyAreas({ locale, t, className, headingLevel: Heading = "
                   className={cn("incision mt-auto pt-8 text-sm", s.linkText)}
                   style={s.line ? ({ "--incision-line": s.line } as CSSProperties) : undefined}
                 >
-                  {areas.view}
+                  {t.services.view}
                   <span className="incision__line" />
                 </p>
               </Slab>

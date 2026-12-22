@@ -6,21 +6,13 @@ import { BladeButton } from "@/components/ui/blade-button";
 import { Modal } from "@/components/ui/modal";
 import { Pending } from "@/components/ui/pending";
 import { cn } from "@/lib/cn";
-import type { VideoItem } from "@/lib/media";
+import type { VideoItem, VideoLabels } from "@/lib/media";
 import { VideoCover } from "./video-cover";
 import { VideoPlayer } from "./video-player";
 
-export type VideoModalLabels = {
-  close: string;
-  planned: string;
-  related: string;
-  book: string;
-  soon: { title: string; text: string };
-};
-
 type Props = {
   item: VideoItem | null;
-  labels: VideoModalLabels;
+  labels: VideoLabels;
   bookHref: string;
   onClose: () => void;
 };
@@ -40,8 +32,10 @@ export function VideoModal({ item, labels, bookHref, onClose }: Props) {
   );
 }
 
-function Content({ item, labels, bookHref }: { item: VideoItem; labels: VideoModalLabels; bookHref: string }) {
-  const source = item.source;
+function Content({ item, labels, bookHref }: { item: VideoItem; labels: VideoLabels; bookHref: string }) {
+  // A video on another site cannot be played here: its cover links to it instead.
+  const external = item.source?.kind === "link" ? item.source.url : null;
+  const source = external ? null : item.source;
   const landscape = source?.orientation === "landscape";
   // Keep a 9:16 frame inside the viewport height.
   const portraitWidth = "w-[min(100%,20rem,calc((100dvh-9rem)*0.5625))] sm:w-[min(20rem,calc((100dvh-6rem)*0.5625))]";
@@ -63,7 +57,7 @@ function Content({ item, labels, bookHref }: { item: VideoItem; labels: VideoMod
                 hidePlay
                 className="ring-1 ring-gold/25"
               />
-              <Pending label={labels.planned} className="pending--dark absolute start-3 bottom-4" />
+              {!external && <Pending label={labels.planned} className="pending--dark absolute start-3 bottom-4" />}
             </div>
           )}
         </div>
@@ -78,7 +72,7 @@ function Content({ item, labels, bookHref }: { item: VideoItem; labels: VideoMod
           </h2>
           <p className="mt-4 text-lg leading-relaxed text-mist">{item.description}</p>
 
-          {!source && (
+          {!source && !external && (
             <div className="cut-bs mt-7 flex gap-4 bg-ink-2 p-5 ring-1 ring-ink-3 [--cut:14px]">
               <Clapperboard aria-hidden className="mt-0.5 size-5 flex-none text-gold" strokeWidth={1.6} />
               <div>
@@ -100,9 +94,14 @@ function Content({ item, labels, bookHref }: { item: VideoItem; labels: VideoMod
             </p>
           )}
 
-          <BladeButton href={bookHref} className="mt-8">
-            {labels.book}
-          </BladeButton>
+          <div className="mt-8 flex flex-wrap gap-4">
+            {external && (
+              <BladeButton href={external} target="_blank" rel="noopener noreferrer" variant="lemon">
+                {labels.watch}
+              </BladeButton>
+            )}
+            <BladeButton href={bookHref}>{labels.book}</BladeButton>
+          </div>
         </div>
       </div>
     </div>

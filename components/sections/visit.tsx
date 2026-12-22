@@ -1,25 +1,28 @@
 import Image from "next/image";
 import { CalendarClock, Check, Clock, ListChecks, MapPin } from "lucide-react";
-import { clinic } from "@/content/doctor";
-import { picture } from "@/lib/images";
 import { ScopeLens } from "@/components/brand/scope-lens";
 import { BladeButton } from "@/components/ui/blade-button";
 import { Cube } from "@/components/ui/cube";
 import { Pending } from "@/components/ui/pending";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Slab } from "@/components/ui/slab";
-import type { IndexedSectionProps } from "./types";
+import { cn } from "@/lib/cn";
+import { surfaceClass } from "@/lib/cms/sections";
+import type { SectionProps } from "./types";
 
 /** Contact page: where the clinic is, and what to bring to the first visit. */
-export function Visit({ locale, t, index }: IndexedSectionProps) {
-  const v = t.visit;
-  const d = t.contact.details;
-  const photo = picture("visit-clinic", locale);
+export function Visit({ site, data: v, surface, id, index }: SectionProps<"visit_info">) {
+  const { t, clinic } = site;
+  const d = t.contact;
+  const photo = v.image;
+  const mapUrl =
+    clinic.mapUrl ??
+    (clinic.position && `https://www.google.com/maps/search/?api=1&query=${clinic.position.latitude},${clinic.position.longitude}`);
 
   return (
-    <section id="visit" aria-labelledby="visit-title" className="relative bg-bone">
+    <section id={id} aria-labelledby={`${id}-title`} className={cn("relative", surfaceClass[surface])}>
       <div className="shell py-24 lg:py-32">
-        <SectionHeading id="visit-title" index={index} eyebrow={v.eyebrow} title={v.title} className="reveal" />
+        <SectionHeading id={`${id}-title`} index={index} eyebrow={v.eyebrow} title={v.title} className="reveal" />
 
         <div className="mt-14 grid gap-14 lg:grid-cols-12 lg:gap-x-16">
           {/* Location */}
@@ -33,20 +36,24 @@ export function Visit({ locale, t, index }: IndexedSectionProps) {
               contentClassName="justify-end"
               face={
                 <>
-                  <Image
-                    src={photo.src}
-                    alt={photo.alt}
-                    fill
-                    placeholder="blur"
-                    sizes="(min-width: 64rem) 55vw, 100vw"
-                    className="slab__pic object-cover"
-                    style={{ objectPosition: photo.position }}
-                  />
+                  {photo && (
+                    <Image
+                      src={photo.src}
+                      alt={photo.alt}
+                      fill
+                      placeholder="blur"
+                      sizes="(min-width: 64rem) 55vw, 100vw"
+                      className="slab__pic object-cover"
+                      style={{ objectPosition: photo.position }}
+                    />
+                  )}
                   <div aria-hidden className="absolute inset-0 bg-linear-to-t from-ink via-ink/45 to-ink/10" />
                 </>
               }
             >
-              <span className="eyebrow float absolute start-5 top-5 bg-ink px-2.5 py-1 text-lemon [--z:8px]">{v.map}</span>
+              {v.map_label && (
+                <span className="eyebrow float absolute start-5 top-5 bg-ink px-2.5 py-1 text-lemon [--z:8px]">{v.map_label}</span>
+              )}
 
               <div className="t3d flex items-center gap-5 p-6 sm:p-8">
                 <div aria-hidden className="float w-20 flex-none [--z:6px] [--zl:22px] sm:w-24">
@@ -56,14 +63,14 @@ export function Visit({ locale, t, index }: IndexedSectionProps) {
                     </div>
                   </ScopeLens>
                 </div>
-                {clinic.mapUrl ? (
-                  <BladeButton href={clinic.mapUrl} target="_blank" rel="noopener noreferrer" variant="lemon">
-                    {v.openMap}
+                {mapUrl ? (
+                  <BladeButton href={mapUrl} target="_blank" rel="noopener noreferrer" variant="lemon">
+                    {v.map_button}
                   </BladeButton>
                 ) : (
                   <div className="flex flex-col items-start gap-2">
                     <Pending label={t.pending.short} />
-                    <p className="max-w-xs text-sm text-ivory/85">{v.mapPending}</p>
+                    <p className="max-w-xs text-sm text-ivory/85">{v.map_pending}</p>
                   </div>
                 )}
               </div>
@@ -74,14 +81,14 @@ export function Visit({ locale, t, index }: IndexedSectionProps) {
                 <MapPin aria-hidden className="mt-0.5 size-5 flex-none text-gold-deep" strokeWidth={1.6} />
                 <div>
                   <dt className="text-xs font-medium text-stone">{d.address}</dt>
-                  <dd className="mt-1 font-semibold">{clinic.address ? clinic.address[locale] : <Pending label={t.pending.short} />}</dd>
+                  <dd className="mt-1 font-semibold whitespace-pre-line">{clinic.address ?? <Pending label={t.pending.short} />}</dd>
                 </div>
               </div>
               <div className="flex gap-4 bg-ivory p-5">
                 <Clock aria-hidden className="mt-0.5 size-5 flex-none text-gold-deep" strokeWidth={1.6} />
                 <div>
                   <dt className="text-xs font-medium text-stone">{d.hours}</dt>
-                  <dd className="mt-1 font-semibold">{clinic.hours ? clinic.hours[locale] : <Pending label={t.pending.short} />}</dd>
+                  <dd className="mt-1 font-semibold whitespace-pre-line">{clinic.hours ?? <Pending label={t.pending.short} />}</dd>
                 </div>
               </div>
             </dl>
@@ -99,10 +106,10 @@ export function Visit({ locale, t, index }: IndexedSectionProps) {
             >
               <p className="rise flex items-center gap-3 font-display text-2xl font-semibold">
                 <ListChecks aria-hidden className="size-6 text-gold-deep" strokeWidth={1.6} />
-                {v.bring.title}
+                {v.bring_title}
               </p>
               <ul className="mt-6 space-y-3">
-                {v.bring.items.map((item) => (
+                {v.bring_items.map((item) => (
                   <li key={item} className="flex items-start gap-3">
                     <span className="cut-blade mt-0.5 grid size-6 flex-none place-items-center bg-ink text-lemon [--cut:5px]">
                       <Check aria-hidden className="size-3.5" strokeWidth={2.4} />
@@ -126,8 +133,8 @@ export function Visit({ locale, t, index }: IndexedSectionProps) {
                 className="flex-none [--cube-front-fg:var(--color-ink)] [--cube-front:var(--color-gold)]"
               />
               <div>
-                <p className="font-display text-xl font-semibold">{v.arrive.title}</p>
-                <p className="mt-2 text-sm leading-relaxed text-mist">{v.arrive.text}</p>
+                <p className="font-display text-xl font-semibold">{v.arrive_title}</p>
+                <p className="mt-2 text-sm leading-relaxed text-mist">{v.arrive_text}</p>
               </div>
             </Slab>
           </div>

@@ -4,9 +4,9 @@ import { NetworkGlyph } from "@/components/brand/network-glyph";
 import { Cube } from "@/components/ui/cube";
 import { Pending } from "@/components/ui/pending";
 import { Slab } from "@/components/ui/slab";
-import { clinic, networks, social, type Network } from "@/content/doctor";
+import { networks, type Network } from "@/content/doctor";
+import type { Site } from "@/lib/cms/site";
 import { cn } from "@/lib/cn";
-import type { SectionProps } from "./types";
 
 /** Shown until the real number is supplied; deliberately not a number. */
 const BLANK = "XXXX XXX XXXX";
@@ -90,10 +90,11 @@ function NumberKey({ label, number, href, newTab, icon, cube, pending }: NumberP
 /**
  * The contact panel on every hero: one solid gold block with the phone and
  * WhatsApp numbers on split-flap digits, and a cube for each social network.
- * Numbers and links come from content/doctor.ts; while one is missing its place
+ * Numbers and links come from the site settings; while one is missing its place
  * is kept, marked "to be added", and is not clickable.
  */
-export function ContactDock({ t }: Pick<SectionProps, "t">) {
+export function ContactDock({ site }: { site: Site }) {
+  const { t, clinic, social } = site;
   const d = t.dock;
   const pending = t.pending.short;
   const phoneHref = clinic.phone ? `tel:${clinic.phone.replace(/[^+\d]/g, "")}` : null;

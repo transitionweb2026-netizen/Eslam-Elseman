@@ -6,6 +6,7 @@ import type { VideoSource } from "@/lib/video";
  * (YouTube Shorts, files) and 16:9 for horizontal ones — never cropped.
  */
 export function VideoPlayer({ source, title, className }: { source: VideoSource; title: string; className?: string }) {
+  if (source.kind === "link") return null;
   return (
     <div
       className={cn(

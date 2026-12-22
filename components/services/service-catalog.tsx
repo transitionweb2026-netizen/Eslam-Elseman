@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState, type CSSProperties } from "react";
-import type { ServiceCategory } from "@/content/services";
 import { BladeButton } from "@/components/ui/blade-button";
 import { Slab } from "@/components/ui/slab";
 import { cn } from "@/lib/cn";
@@ -11,8 +10,6 @@ import type { Picture } from "@/lib/images";
 import type { CategoryOption, ServiceItem, ServiceLabels } from "@/lib/services";
 import { ServiceCard } from "./service-card";
 import { ServiceModal } from "./service-modal";
-
-type Filter = ServiceCategory | "all";
 
 type Props = {
   items: ServiceItem[];
@@ -25,8 +22,8 @@ type Props = {
    * filtered grid or straight to one procedure's popup.
    */
   readUrl?: boolean;
-  /** Booking link and photo of the consultation tile that fills the last row on desktop. */
-  help?: { href: string; image: Picture };
+  /** Consultation tile that fills the last row on desktop. */
+  help?: { title: string; text: string; label: string; href: string | null; image: Picture };
   className?: string;
 };
 
@@ -52,8 +49,8 @@ function CatalogFromUrl(props: Props) {
 }
 
 function CatalogView({ items, labels, listLabel, filter, help, className, initial }: Props & { initial: Initial }) {
-  const startFilter: Filter = filter?.categories.some((c) => c.id === initial.category) ? (initial.category as ServiceCategory) : "all";
-  const [active, setActive] = useState<Filter>(startFilter);
+  const startFilter = filter?.categories.find((c) => c.id === initial.category)?.id ?? "all";
+  const [active, setActive] = useState(startFilter);
   // Once a filter is used, each change deals the cards again (see .anim-deal).
   const [dealt, setDealt] = useState(false);
   const [openId, setOpenId] = useState<string | null>(items.some((item) => item.id === initial.procedure) ? initial.procedure : null);
@@ -62,7 +59,7 @@ function CatalogView({ items, labels, listLabel, filter, help, className, initia
   const openItem = items.find((item) => item.id === openId) ?? null;
   const remainder = 3 - (visible.length % 3 || 3);
 
-  const chips = filter ? [{ id: "all" as const, label: filter.all, count: items.length }, ...filter.categories] : [];
+  const chips = filter ? [{ id: "all", label: filter.all, count: items.length }, ...filter.categories] : [];
 
   return (
     <div className={className}>
@@ -134,11 +131,13 @@ function CatalogView({ items, labels, listLabel, filter, help, className, initia
                 </>
               }
             >
-              <p className="t-card rise max-w-md text-ivory">{labels.help.title}</p>
-              <p className="mt-3 max-w-md text-sm leading-relaxed text-mist">{labels.help.text}</p>
-              <BladeButton href={help.href} className="float mt-8 self-start [--z:14px]">
-                {labels.book}
-              </BladeButton>
+              <p className="t-card rise max-w-md text-ivory">{help.title}</p>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-mist">{help.text}</p>
+              {help.href && help.label && (
+                <BladeButton href={help.href} className="float mt-8 self-start [--z:14px]">
+                  {help.label}
+                </BladeButton>
+              )}
             </Slab>
           </li>
         )}

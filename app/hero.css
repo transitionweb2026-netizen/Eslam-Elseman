@@ -143,7 +143,7 @@
     backface-visibility: hidden;
   }
   .flap--blank {
-    color: rgb(255 243 132 / 0.5);
+    color: color-mix(in srgb, var(--color-lemon) 50%, transparent);
   }
   .flap--gap {
     width: calc(var(--flap-w, 1.25rem) * 0.3);

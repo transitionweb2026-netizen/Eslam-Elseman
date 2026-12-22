@@ -36,6 +36,9 @@ export function ServiceModal({ item, labels, onClose }: Props) {
 
 function Content({ item, labels }: { item: ServiceItem; labels: ServiceLabels }) {
   const delay = (n: number) => ({ "--delay": `${0.08 + n * 0.06}s` }) as CSSProperties;
+  // Only the parts that have content, numbered in order.
+  const parts = (["overview", "steps", "benefits", "faq", "gallery"] as const).filter((key) => item[key].length > 0);
+  const number = (key: (typeof parts)[number]) => String(parts.indexOf(key) + 1).padStart(2, "0");
 
   return (
     <>
@@ -83,11 +86,14 @@ function Content({ item, labels }: { item: ServiceItem; labels: ServiceLabels })
             className="tone-dark cut-be mt-8 bg-ink px-6 pt-6 pb-7 text-ivory [--cut:20px] sm:px-8 lg:hidden"
           />
 
-          <Block number="01" title={labels.overview} style={delay(1)}>
-            <p className="leading-relaxed text-ink/85">{item.overview}</p>
-          </Block>
+          {item.overview && (
+            <Block number={number("overview")} title={labels.overview} style={delay(1)}>
+              <p className="leading-relaxed whitespace-pre-line text-ink/85">{item.overview}</p>
+            </Block>
+          )}
 
-          <Block number="02" title={labels.involves} style={delay(2)}>
+          {item.steps.length > 0 && (
+          <Block number={number("steps")} title={labels.involves} style={delay(2)}>
             <ol className="relative space-y-5">
               <span aria-hidden className="absolute inset-y-3 start-[1.1rem] w-px bg-gold/40" />
               {item.steps.map((step, i) => (
@@ -100,8 +106,10 @@ function Content({ item, labels }: { item: ServiceItem; labels: ServiceLabels })
               ))}
             </ol>
           </Block>
+          )}
 
-          <Block number="03" title={labels.benefits} style={delay(3)}>
+          {item.benefits.length > 0 && (
+          <Block number={number("benefits")} title={labels.benefits} style={delay(3)}>
             <ul className="grid gap-3 sm:grid-cols-2">
               {item.benefits.map((benefit) => (
                 <li key={benefit} className="flex items-start gap-3 bg-lemon-pale px-4 py-3.5 text-[0.95rem] leading-snug">
@@ -111,8 +119,10 @@ function Content({ item, labels }: { item: ServiceItem; labels: ServiceLabels })
               ))}
             </ul>
           </Block>
+          )}
 
-          <Block number="04" title={labels.faq} style={delay(4)}>
+          {item.faq.length > 0 && (
+          <Block number={number("faq")} title={labels.faq} style={delay(4)}>
             <div className="border-t border-ink/15">
               {item.faq.map((entry) => (
                 <details key={entry.q} className="faq-item group/faq border-b border-ink/15">
@@ -127,6 +137,27 @@ function Content({ item, labels }: { item: ServiceItem; labels: ServiceLabels })
               ))}
             </div>
           </Block>
+          )}
+
+          {item.gallery.length > 0 && (
+            <Block number={number("gallery")} title={labels.gallery} style={delay(5)}>
+              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {item.gallery.map((photo) => (
+                  <li key={photo.src.src} className="relative aspect-[4/3] overflow-hidden bg-ink">
+                    <Image
+                      src={photo.src}
+                      alt={photo.alt}
+                      fill
+                      placeholder="blur"
+                      sizes="(min-width: 64rem) 14rem, 45vw"
+                      className="object-cover"
+                      style={{ objectPosition: photo.position }}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </Block>
+          )}
 
           <p className="mt-10 flex items-start gap-3 text-sm text-stone">
             <Info aria-hidden className="mt-0.5 size-4 flex-none text-gold-deep" strokeWidth={2} />
@@ -138,7 +169,7 @@ function Content({ item, labels }: { item: ServiceItem; labels: ServiceLabels })
         <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-4 border-t border-ink/10 bg-ivory/95 px-6 py-4 backdrop-blur sm:px-10 lg:px-12">
           <p className="hidden text-sm font-medium text-ink sm:block">{item.name}</p>
           <BladeButton href={item.bookHref} variant="ink" className="max-sm:w-full">
-            {labels.book}
+            {item.bookLabel}
           </BladeButton>
         </div>
       </div>
@@ -147,6 +178,7 @@ function Content({ item, labels }: { item: ServiceItem; labels: ServiceLabels })
 }
 
 function Facts({ item, labels, className }: { item: ServiceItem; labels: ServiceLabels; className: string }) {
+  if (item.facts.length === 0) return null;
   return (
     <div className={cn("relative", className)}>
       <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-linear-to-r from-gold via-gold-soft to-lemon rtl:bg-linear-to-l" />

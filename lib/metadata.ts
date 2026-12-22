@@ -1,50 +1,95 @@
 import type { Metadata } from "next";
-import { doctor } from "@/content/doctor";
-import { locales, type Locale } from "@/content/types";
-import { getDictionary, otherLocale } from "./i18n";
-import { brandImages, pagePath, type PageKey } from "./site";
+import type { Locale } from "@/content/types";
+import type { Picture } from "@/lib/images";
+import type { Site, SiteArticle } from "@/lib/cms/site";
+import { absoluteUrl, brandImages, pagePath, siteUrl, type PageKey } from "./site";
 
-/**
- * Per-page metadata: title, description, canonical and hreflang alternates,
- * and complete Open Graph / Twitter cards (a page's openGraph object replaces
- * the layout's, so it is always built in full here).
- */
-export function pageMetadata(locale: Locale, page: PageKey): Metadata {
-  const t = getDictionary(locale);
-  const path = pagePath[page];
-  const url = `/${locale}${path}`;
+type Card = {
+  site: Site;
+  type: "website" | "article";
+  title: string;
+  description: string;
+  ogTitle: string;
+  ogDescription: string;
+  ogImage: Picture | null;
+  twitterCard: "summary" | "summary_large_image";
+  canonical: string;
+  /** Addresses of the language versions that exist. */
+  languages: Partial<Record<Locale, string>>;
+  noindex: boolean;
+};
 
-  const title = page === "home" ? t.meta.title : `${t.pages[page].label} | ${doctor.name[locale]}`;
-  const description = page === "home" ? t.meta.description : t.pages[page].description;
-
-  const { src, width, height } = brandImages.og;
-  const image = { url: src, width, height, alt: `${doctor.name[locale]} — ${doctor.specialty[locale]}` };
+/** Complete metadata: a page's openGraph object replaces the layout's, so it is always built in full here. */
+function build({ site, type, title, description, ogTitle, ogDescription, ogImage, twitterCard, canonical, languages, noindex }: Card): Metadata {
+  const { locale, settings, doctor } = site;
+  const share = ogImage ?? settings.ogImage;
+  const image = share
+    ? { url: absoluteUrl(share.src.src), width: share.src.width, height: share.src.height, alt: share.alt || ogTitle }
+    : { url: brandImages.og.src, width: brandImages.og.width, height: brandImages.og.height, alt: `${doctor.name} — ${doctor.specialty}` };
+  const fallback = languages[settings.defaultLocale] ?? languages[locale];
+  // One of a pair of alternates only makes sense with its counterpart.
+  const alternates = Object.keys(languages).length > 1 ? { ...languages, "x-default": fallback } : undefined;
 
   return {
     title: { absolute: title },
     description,
-    alternates: {
-      canonical: url,
-      languages: {
-        ...Object.fromEntries(locales.map((l) => [l, `/${l}${path}`])),
-        "x-default": `/ar${path}`,
-      },
-    },
+    alternates: { canonical, languages: alternates },
+    robots: noindex || site.origin === "draft" ? { index: false, follow: site.origin !== "draft" } : { index: true, follow: true },
     openGraph: {
-      type: "website",
-      url,
-      siteName: doctor.name[locale],
-      title,
-      description,
-      locale: t.meta.ogLocale,
-      alternateLocale: [getDictionary(otherLocale(locale)).meta.ogLocale],
+      type,
+      url: canonical,
+      siteName: settings.name,
+      title: ogTitle,
+      description: ogDescription,
+      locale: site.t.common.ogLocale,
+      alternateLocale: Object.keys(languages).length > 1 ? [locale === "ar" ? "en_US" : "ar_EG"] : undefined,
       images: [image],
     },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [image],
-    },
+    twitter: { card: twitterCard, title: ogTitle, description: ogDescription, images: [image] },
   };
 }
+
+export function pageMetadata(site: Site, page: PageKey): Metadata {
+  const entry = site.pages[page];
+  if (!entry) return {};
+  const path = pagePath[page];
+  const { seo } = entry;
+  return build({
+    site,
+    type: "website",
+    title: seo.title,
+    description: seo.description,
+    ogTitle: seo.ogTitle,
+    ogDescription: seo.ogDescription,
+    ogImage: seo.ogImage,
+    twitterCard: seo.twitterCard,
+    canonical: seo.canonical ?? `/${site.locale}${path}`,
+    languages: { [site.locale]: `/${site.locale}${path}`, ...(site.other && { [site.other]: `/${site.other}${path}` }) },
+    noindex: seo.noindex,
+  });
+}
+
+export function articleMetadata(site: Site, article: SiteArticle): Metadata {
+  const href = (locale: Locale, slug: string) => `/${locale}${pagePath.articles}/${encodeURIComponent(slug)}`;
+  const title = article.seoTitle || `${article.title} | ${site.settings.name}`;
+  const description = article.seoDescription || article.excerpt;
+  return build({
+    site,
+    type: "article",
+    title,
+    description,
+    ogTitle: article.seoTitle || article.title,
+    ogDescription: description,
+    ogImage: article.ogImage,
+    twitterCard: "summary_large_image",
+    canonical: article.canonical ?? href(site.locale, article.slug),
+    languages: {
+      [site.locale]: href(site.locale, article.slug),
+      ...(site.other && article.otherHasBody && { [site.other]: href(site.other, article.otherSlug) }),
+    },
+    // Without its full text the page is only a summary: keep it out of search results.
+    noindex: article.noindex || !article.hasBody,
+  });
+}
+
+export const siteOrigin = new URL(siteUrl);

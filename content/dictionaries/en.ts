@@ -138,6 +138,14 @@ export const en: Dictionary = {
       hospitals: ["Hospitals and centres with their addresses", "Clinic and operating days at each place"],
       experience: ["Number of years in practice", "Areas of surgical focus"],
     },
+    /** Cards that appear once the doctor's profile has these lists. */
+    extra: {
+      education: "Education",
+      experience: "Professional experience",
+      expertise: "Areas of expertise",
+      achievements: "Achievements",
+      gallery: "Photos",
+    },
   },
 
   specialties: {
@@ -187,6 +195,7 @@ export const en: Dictionary = {
     all: "All",
     discuss: "Discuss this procedure",
     listLabel: "Procedure list",
+    gallery: "Photos",
     open: "Details",
     count: "procedures",
     help: {
@@ -310,6 +319,7 @@ export const en: Dictionary = {
       title: "This video is in production",
       text: "It will be published soon, after the doctor's review. Meanwhile, you can book a consultation to discuss the topic.",
     },
+    channelLink: "Open the channel",
     channel: {
       title: "Video channel",
       text: "The channel link will be added here once it is live.",
@@ -331,6 +341,11 @@ export const en: Dictionary = {
     points: "Key points",
     fullSoon: "The full article will be published after the doctor's review.",
     minutes: "min read",
+    by: "By",
+    updated: "Published",
+    back: "All articles",
+    more: "More articles",
+    onlyOther: "This article is not available in English yet.",
     standards: {
       eyebrow: "Editorial standards",
       title: "How our articles are *written*.",
@@ -409,6 +424,18 @@ export const en: Dictionary = {
       notesPlaceholder: "Briefly describe your symptoms or ask your question",
       submit: "Prepare booking message",
       privacy: "This website stores nothing. Your message is created on your device and sent through WhatsApp only.",
+      /** Used when requests are saved for the clinic. */
+      submitSave: "Send booking request",
+      privacySave: "Your details are sent securely to the clinic and used only to arrange your appointment.",
+      contact: "How should we contact you?",
+      contacts: { whatsapp: "WhatsApp", phone: "Phone call" },
+      sending: "Sending…",
+      saved: "Your request has been received",
+      savedText: "The clinic will contact you to confirm the appointment. Your request is not a confirmed appointment yet.",
+      whatsappToo: "Also send it on WhatsApp",
+      failed: "The request could not be sent. Please try again, or contact the clinic directly.",
+      tooMany: "Several requests were sent in a short time. Please try again later.",
+      off: "Online booking is paused at the moment. Please contact the clinic directly.",
       errors: {
         name: "Please enter your name.",
         phone: "Please enter a valid phone number.",

@@ -321,32 +321,32 @@
   /* ---------- Materials (lit from above) ---------- */
 
   .slab--gild {
-    --w-t: linear-gradient(to bottom, #fff7b8, #e9c95a);
-    --w-b: linear-gradient(to top, #9a6f0d, #5f4407);
-    --w-l: linear-gradient(to right, #e2b233, #a87a0f);
-    --w-r: linear-gradient(to left, #e2b233, #a87a0f);
-    --w-c: linear-gradient(to bottom, #f6dc6f, #c8951c);
+    --w-t: linear-gradient(to bottom, var(--shade-fff7b8, #fff7b8), var(--shade-e9c95a, #e9c95a));
+    --w-b: linear-gradient(to top, var(--shade-9a6f0d, #9a6f0d), var(--shade-5f4407, #5f4407));
+    --w-l: linear-gradient(to right, var(--shade-e2b233, #e2b233), var(--shade-a87a0f, #a87a0f));
+    --w-r: linear-gradient(to left, var(--shade-e2b233, #e2b233), var(--shade-a87a0f, #a87a0f));
+    --w-c: linear-gradient(to bottom, var(--shade-f6dc6f, #f6dc6f), var(--shade-c8951c, #c8951c));
   }
   .slab--ink {
-    --w-t: linear-gradient(to bottom, #d09a15 0 1.5px, #5a4e39 1.5px, #3a3224);
-    --w-b: linear-gradient(to top, #8a640c 0 1.5px, #15120d 1.5px, #0a0805);
-    --w-l: linear-gradient(to right, #d09a15 0 1.5px, #3a3224 1.5px, #1e1a13);
-    --w-r: linear-gradient(to left, #d09a15 0 1.5px, #3a3224 1.5px, #1e1a13);
-    --w-c: linear-gradient(to bottom, #fff384 0 1.5px, #d09a15 1.5px, #8a640c);
+    --w-t: linear-gradient(to bottom, var(--color-gold) 0 1.5px, #5a4e39 1.5px, #3a3224);
+    --w-b: linear-gradient(to top, var(--color-gold-deep) 0 1.5px, #15120d 1.5px, #0a0805);
+    --w-l: linear-gradient(to right, var(--color-gold) 0 1.5px, #3a3224 1.5px, #1e1a13);
+    --w-r: linear-gradient(to left, var(--color-gold) 0 1.5px, #3a3224 1.5px, #1e1a13);
+    --w-c: linear-gradient(to bottom, var(--color-lemon) 0 1.5px, var(--color-gold) 1.5px, var(--color-gold-deep));
   }
   .slab--lemon {
-    --w-t: linear-gradient(to bottom, #fffde0, #f3e272);
-    --w-b: linear-gradient(to top, #a88f1e, #75620f);
-    --w-l: linear-gradient(to right, #e6d14e, #bfa52a);
-    --w-r: linear-gradient(to left, #e6d14e, #bfa52a);
-    --w-c: linear-gradient(to bottom, #f6e76f, #cdb233);
+    --w-t: linear-gradient(to bottom, var(--shade-fffde0, #fffde0), var(--shade-f3e272, #f3e272));
+    --w-b: linear-gradient(to top, var(--shade-a88f1e, #a88f1e), var(--shade-75620f, #75620f));
+    --w-l: linear-gradient(to right, var(--shade-e6d14e, #e6d14e), var(--shade-bfa52a, #bfa52a));
+    --w-r: linear-gradient(to left, var(--shade-e6d14e, #e6d14e), var(--shade-bfa52a, #bfa52a));
+    --w-c: linear-gradient(to bottom, var(--shade-f6e76f, #f6e76f), var(--shade-cdb233, #cdb233));
   }
   .slab--bone {
     --w-t: linear-gradient(to bottom, #ffffff, #e9dfc4);
     --w-b: linear-gradient(to top, #a59771, #7c7053);
     --w-l: linear-gradient(to right, #dccfab, #b6a77f);
     --w-r: linear-gradient(to left, #dccfab, #b6a77f);
-    --w-c: linear-gradient(to bottom, #e2b233, #a87a0f);
+    --w-c: linear-gradient(to bottom, var(--shade-e2b233, #e2b233), var(--shade-a87a0f, #a87a0f));
   }
   /* A page block: sheet edges on three sides, a bound spine on the start side */
   .slab--paper {
@@ -423,7 +423,7 @@
   /* Numerals cut from solid gold: the extrusion leans towards the page centre */
   .num-3d {
     --e: calc(var(--dir, 1) * var(--side, 0.7) * 1px);
-    --e1: #a87a0f;
+    --e1: var(--shade-a87a0f, #a87a0f);
     --e2: #6f500a;
     color: var(--num-face, var(--color-lemon));
     text-shadow:
@@ -467,7 +467,7 @@
   }
   .cube__side--top {
     transform: rotateX(90deg) translateZ(var(--h));
-    background: var(--cube-top, #e7c257);
+    background: var(--cube-top, var(--color-gold-soft));
   }
   .cube__side--l {
     transform: rotateY(-90deg) translateZ(var(--h));
@@ -556,7 +556,7 @@
     position: absolute;
     inset: 24%;
     border-radius: 50%;
-    background: radial-gradient(circle at 34% 26%, #fffbd0 0%, #fff384 12%, #e7c257 34%, #d09a15 58%, #7d5a0a 88%, #a87a0f 100%);
+    background: radial-gradient(circle at 34% 26%, var(--shade-fffbd0, #fffbd0) 0%, var(--color-lemon) 12%, var(--color-gold-soft) 34%, var(--color-gold) 58%, var(--shade-7d5a0a, #7d5a0a) 88%, var(--shade-a87a0f, #a87a0f) 100%);
   }
 }
 
