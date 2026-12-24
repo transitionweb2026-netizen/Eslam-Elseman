@@ -1,9 +1,42 @@
 import path from "node:path";
 import type { NextConfig } from "next";
+import { isDeployment, isLocalUrl, resolveSiteUrl } from "./lib/site-url";
+
+// Canonical links, hreflang, the sitemap and share cards all use this address. A
+// deployment must never publish a local one: stop the build instead (lib/site-url.ts).
+const siteUrl = resolveSiteUrl();
+if (isDeployment() && process.env.NODE_ENV === "production" && isLocalUrl(siteUrl)) {
+  throw new Error(
+    `NEXT_PUBLIC_SITE_URL must be the website's public address (e.g. https://example.com), not "${siteUrl}". Set it in the hosting provider's environment variables.`,
+  );
+}
 
 /** Supabase Storage, once NEXT_PUBLIC_SUPABASE_URL is set (.env.example). */
 const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL) : null;
 const isLocalSupabase = supabase !== null && ["localhost", "127.0.0.1"].includes(supabase.hostname);
+const isDev = process.env.NODE_ENV === "development";
+
+/**
+ * Content Security Policy of the public website. Next.js inlines small scripts and
+ * styles in prerendered pages, hence 'unsafe-inline'. Videos embed from YouTube's
+ * privacy-enhanced domain only; files and images come from this site or Supabase Storage.
+ */
+const storage = supabase ? ` ${supabase.origin}` : "";
+const websiteCsp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: blob: https://i.ytimg.com${storage}`,
+  "font-src 'self' data:",
+  `media-src 'self' blob:${storage}`,
+  `connect-src 'self'${storage}${isDev ? " ws:" : ""}`,
+  "frame-src https://www.youtube-nocookie.com https://www.youtube.com",
+  "frame-ancestors 'self'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+  ...(isDev ? [] : ["upgrade-insecure-requests"]),
+].join("; ");
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -31,6 +64,9 @@ const nextConfig: NextConfig = {
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), browsing-topics=()" },
+      // Replaced by the stricter dashboard policy below (the last matching rule wins).
+      { key: "Content-Security-Policy", value: websiteCsp },
     ];
     const admin = [
       { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },

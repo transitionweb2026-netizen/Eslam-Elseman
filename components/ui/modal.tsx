@@ -71,6 +71,7 @@ export function Modal({ open, onClose, labelledBy, closeLabel, size = "lg", tone
   return (
     <dialog
       ref={dialogRef}
+      aria-modal="true"
       aria-labelledby={labelledBy}
       className={cn("modal", size !== "lg" && `modal--${size}`, tone === "dark" && "modal--dark tone-dark")}
       onCancel={(event) => {

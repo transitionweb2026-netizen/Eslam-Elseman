@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import type { Locale } from "@/content/types";
 import type { Picture } from "@/lib/images";
 import type { Site, SiteArticle } from "@/lib/cms/site";
-import { absoluteUrl, brandImages, pagePath, siteUrl, type PageKey } from "./site";
+import type { ServiceItem } from "@/lib/services";
+import { absoluteUrl, brandImages, pagePath, serviceHref, siteUrl, type PageKey } from "./site";
 
 type Card = {
   site: Site;
@@ -89,6 +90,25 @@ export function articleMetadata(site: Site, article: SiteArticle): Metadata {
     },
     // Without its full text the page is only a summary: keep it out of search results.
     noindex: article.noindex || !article.hasBody,
+  });
+}
+
+/** A procedure's own page: its name and summary, with the services page's indexing choice. */
+export function serviceMetadata(site: Site, item: ServiceItem & { href: string }): Metadata {
+  const title = `${item.name} | ${site.settings.name}`;
+  return build({
+    site,
+    type: "website",
+    title,
+    description: item.summary,
+    ogTitle: item.name,
+    ogDescription: item.summary,
+    // The charcoal frame shown for a missing photo is no share card.
+    ogImage: item.image.src.src.startsWith("/brand/") ? null : item.image,
+    twitterCard: "summary_large_image",
+    canonical: item.href,
+    languages: { [site.locale]: item.href, ...(site.other && { [site.other]: serviceHref(site.other, item.id) }) },
+    noindex: site.pages.services?.seo.noindex ?? true,
   });
 }
 

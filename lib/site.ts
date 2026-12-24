@@ -1,7 +1,8 @@
 import type { Locale } from "@/content/types";
+import { resolveSiteUrl } from "./site-url";
 
-/** Public origin of the site, used for canonical URLs, sitemap and structured data. */
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+/** Public origin of the site, used for canonical URLs, sitemap and structured data (lib/site-url.ts). */
+export const siteUrl = resolveSiteUrl();
 
 /** A path on this site as a full address; full addresses stay as they are. */
 export const absoluteUrl = (path: string) => (/^https?:/.test(path) ? path : `${siteUrl}${path}`);
@@ -34,6 +35,9 @@ export function pageHref(
   const hash = options.hash ? `#${options.hash}` : "";
   return `/${locale}${pagePath[page]}${query}${hash}`;
 }
+
+/** Own page of a procedure, e.g. /ar/services/thyroid. Its popup shows the same address. */
+export const serviceHref = (locale: Locale, slug: string) => `/${locale}${pagePath.services}/${encodeURIComponent(slug)}`;
 
 /** Anchors that several pages link to. */
 export const anchors = {

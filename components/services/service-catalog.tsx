@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useSearchParams } from "next/navigation";
-import { Suspense, useState, type CSSProperties } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { BladeButton } from "@/components/ui/blade-button";
 import { Slab } from "@/components/ui/slab";
 import { cn } from "@/lib/cn";
@@ -30,6 +30,29 @@ type Props = {
 type Initial = { category: string | null; procedure: string | null };
 const NONE: Initial = { category: null, procedure: null };
 
+/**
+ * The open popup lives in the browser history: opening it pushes the procedure's own
+ * address (the same as its page) with this key in the entry's state, so Back closes it,
+ * Forward reopens it and the address can be shared. Loading that address directly
+ * renders the procedure's full page instead.
+ */
+const HISTORY_KEY = "__serviceModal";
+const listeners = new Set<() => void>();
+function subscribeHistory(listener: () => void) {
+  listeners.add(listener);
+  window.addEventListener("popstate", listener);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("popstate", listener);
+  };
+}
+/** "<slug> <pathname>" while the current history entry belongs to a popup, else "". */
+function historyEntry() {
+  const slug: unknown = window.history.state?.[HISTORY_KEY];
+  return typeof slug === "string" ? `${slug} ${window.location.pathname}` : "";
+}
+const noEntry = () => "";
+
 /** Grid of procedure cards, each opening the shared procedure popup. */
 export function ServiceCatalog(props: Props) {
   if (!props.readUrl) return <CatalogView {...props} initial={NONE} />;
@@ -53,10 +76,38 @@ function CatalogView({ items, labels, listLabel, filter, help, className, initia
   const [active, setActive] = useState(startFilter);
   // Once a filter is used, each change deals the cards again (see .anim-deal).
   const [dealt, setDealt] = useState(false);
-  const [openId, setOpenId] = useState<string | null>(items.some((item) => item.id === initial.procedure) ? initial.procedure : null);
+  // Popups opened from ?procedure= (older links) or without an own page are not in the history.
+  const [localId, setLocalId] = useState<string | null>(items.some((item) => item.id === initial.procedure) ? initial.procedure : null);
+  const entry = useSyncExternalStore(subscribeHistory, historyEntry, noEntry);
+  const [entrySlug, entryPath] = entry.split(" ");
+  const historyItem = items.find((item) => item.href !== null && item.id === entrySlug && item.href === entryPath) ?? null;
+  const router = useRouter();
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   const visible = active === "all" ? items : items.filter((item) => item.category === active);
-  const openItem = items.find((item) => item.id === openId) ?? null;
+  const openItem = historyItem ?? items.find((item) => item.id === localId) ?? null;
+
+  const open = (id: string) => {
+    const item = items.find((entry) => entry.id === id);
+    if (!item) return;
+    if (!item.href) return setLocalId(id);
+    window.history.pushState({ [HISTORY_KEY]: item.id }, "", item.href);
+    for (const listener of listeners) listener();
+  };
+
+  // Button, Escape or backdrop: step back to the page the popup was opened on.
+  const close = () => {
+    setLocalId(null);
+    if (!mounted.current || !historyItem || window.location.pathname !== historyItem.href) return;
+    if (window.history.length > 1) window.history.back();
+    else router.replace(historyItem.href.slice(0, historyItem.href.lastIndexOf("/")));
+  };
   const remainder = 3 - (visible.length % 3 || 3);
 
   const chips = filter ? [{ id: "all", label: filter.all, count: items.length }, ...filter.categories] : [];
@@ -100,7 +151,7 @@ function CatalogView({ items, labels, listLabel, filter, help, className, initia
             className={cn(dealt && "anim-deal", "lg:[&:nth-child(3n+2)]:mt-12 lg:[&:nth-child(3n+2)]:-mb-12")}
             style={{ "--i": i } as CSSProperties}
           >
-            <ServiceCard item={item} openLabel={labels.open} onOpen={setOpenId} />
+            <ServiceCard item={item} openLabel={labels.open} onOpen={open} />
           </li>
         ))}
         {/* Desktop: fill the last row's gap with a consultation prompt */}
@@ -143,7 +194,7 @@ function CatalogView({ items, labels, listLabel, filter, help, className, initia
         )}
       </ul>
 
-      <ServiceModal item={openItem} labels={labels} onClose={() => setOpenId(null)} />
+      <ServiceModal item={openItem} labels={labels} onClose={close} />
     </div>
   );
 }

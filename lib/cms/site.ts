@@ -1,6 +1,6 @@
 import type { StaticImageData } from "next/image";
 import { getDictionary, otherLocale } from "@/lib/i18n";
-import { pagePath, pages as pageKeys, pageHref, anchors, type PageKey } from "@/lib/site";
+import { pagePath, pages as pageKeys, pageHref, serviceHref, anchors, type PageKey } from "@/lib/site";
 import { networks, type Network } from "@/content/doctor";
 import type { Locale } from "@/content/types";
 import type { Picture } from "@/lib/images";
@@ -274,6 +274,7 @@ export function resolveSite(source: ContentSource, locale: Locale): Site {
       return {
         recordId: entity_id,
         id: slug,
+        href: live.has("services") && slug ? serviceHref(locale, slug) : null,
         number: pad(i + 1),
         category: specialty ? str(specialty.slug) : "",
         categoryLabel: specialty ? own(specialty, "name") : "",
@@ -299,9 +300,7 @@ export function resolveSite(source: ContentSource, locale: Locale): Site {
   const serviceBySlug = new Map(services.map((s) => [s.id, s]));
   const related = (id: unknown) => {
     const service = serviceBySlug.get(serviceIds.get(str(id)) ?? "");
-    return service && live.has("services")
-      ? { name: service.name, href: pageHref(locale, "services", { query: { procedure: service.id }, hash: anchors.procedures }) }
-      : null;
+    return service?.href ? { name: service.name, href: service.href } : null;
   };
   const specialties: SpecialtyItem[] = specialtyRecords.map(({ entity_id, data }) => ({
     id: entity_id,

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useId } from "react";
+import { useId, type MouseEvent } from "react";
 import { Cube } from "@/components/ui/cube";
 import { Slab } from "@/components/ui/slab";
 import type { ServiceItem } from "@/lib/services";
@@ -13,13 +13,18 @@ type Props = {
   className?: string;
 };
 
+/** A plain left click (or Enter): the popup. Ctrl/Cmd/Shift/middle click keep the browser's own behaviour. */
+const isPlainClick = (event: MouseEvent<HTMLAnchorElement>) =>
+  event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && !event.currentTarget.target;
+
 /**
  * Procedure card: one solid gilded block with the photo set into its face and an
- * arrow cube in its cut corner. One flat button covers the whole card, so a
- * click anywhere opens the procedure popup.
+ * arrow cube in its cut corner. One flat link to the procedure's own page covers
+ * the whole card; a plain click opens the same content in the popup instead.
  */
 export function ServiceCard({ item, openLabel, onOpen, className }: Props) {
   const titleId = useId();
+  const label = <span className="sr-only">{item.name}</span>;
 
   return (
     <article aria-labelledby={titleId} className={className ?? "h-full"}>
@@ -51,9 +56,24 @@ export function ServiceCard({ item, openLabel, onOpen, className }: Props) {
           </div>
         }
         hit={
-          <button type="button" aria-haspopup="dialog" onClick={() => onOpen(item.id)} className="slab__hit">
-            <span className="sr-only">{item.name}</span>
-          </button>
+          item.href ? (
+            <a
+              href={item.href}
+              aria-haspopup="dialog"
+              onClick={(event) => {
+                if (event.defaultPrevented || !isPlainClick(event)) return;
+                event.preventDefault();
+                onOpen(item.id);
+              }}
+              className="slab__hit"
+            >
+              {label}
+            </a>
+          ) : (
+            <button type="button" aria-haspopup="dialog" onClick={() => onOpen(item.id)} className="slab__hit">
+              {label}
+            </button>
+          )
         }
       >
         <div className="t3d relative aspect-[4/3] flex-none">

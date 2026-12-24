@@ -19,7 +19,7 @@ export function VideoPlayer({ source, title, className }: { source: VideoSource;
         <iframe
           src={source.embedUrl}
           title={title}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
           allowFullScreen
           className="absolute inset-0 size-full"
         />

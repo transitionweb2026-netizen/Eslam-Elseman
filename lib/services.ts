@@ -5,8 +5,10 @@ import type { Picture } from "./images";
 export type ServiceItem = {
   /** Id of the content item, used by sections that pick procedures. */
   recordId: string;
-  /** Name in addresses, e.g. ?procedure=thyroid. */
+  /** Name in addresses, e.g. /ar/services/thyroid. */
   id: string;
+  /** The procedure's own page, which its popup also shows in the address bar; null while the services page is not published. */
+  href: string | null;
   number: string;
   /** Slug of its specialty. */
   category: string;

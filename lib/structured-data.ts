@@ -1,4 +1,5 @@
 import type { Site, SiteArticle } from "@/lib/cms/site";
+import type { ServiceItem } from "@/lib/services";
 import { absoluteUrl, brandImages, pagePath, siteUrl, type InnerPage, type PageKey } from "./site";
 
 /**
@@ -149,6 +150,43 @@ export function articleGraph(site: Site, article: SiteArticle) {
         { name: t.common.breadcrumbHome, item: `${siteUrl}/${locale}` },
         { name: site.pages.articles?.label ?? "", item: list },
         { name: article.title, item: url },
+      ]),
+    ],
+  };
+}
+
+/** A procedure's own page: the procedure, its page and the breadcrumb. Only fields the content provides. */
+export function serviceGraph(site: Site, item: ServiceItem & { href: string }) {
+  const { locale, t } = site;
+  const list = `${siteUrl}/${locale}${pagePath.services}`;
+  const url = `${siteUrl}${item.href}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: item.name,
+        description: item.summary,
+        inLanguage: locale,
+        isPartOf: { "@id": websiteId },
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+        mainEntity: { "@id": `${url}#procedure` },
+      },
+      {
+        "@type": "MedicalProcedure",
+        "@id": `${url}#procedure`,
+        name: item.name,
+        description: item.summary,
+        url,
+        ...(!item.image.src.src.startsWith("/brand/") && { image: absoluteUrl(item.image.src.src) }),
+        inLanguage: locale,
+      },
+      crumbs(`${url}#breadcrumb`, [
+        { name: t.common.breadcrumbHome, item: `${siteUrl}/${locale}` },
+        { name: site.pages.services?.label ?? "", item: list },
+        { name: item.name, item: url },
       ]),
     ],
   };

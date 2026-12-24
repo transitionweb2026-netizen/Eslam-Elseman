@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
 import { locales, type Locale } from "@/content/types";
 import { getPublishedSite } from "@/lib/cms/source";
-import { pagePath, pages, siteUrl } from "@/lib/site";
+import { pagePath, pages, serviceHref, siteUrl } from "@/lib/site";
 
-/** Published, indexable pages and articles, each with its language versions. */
+/** Published, indexable pages, procedures and articles, each with its language versions. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const main = await getPublishedSite("ar");
   const active: Locale[] = main.other ? [...locales] : ["ar"];
@@ -28,6 +28,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ];
     }),
   );
+  const serviceEntries =
+    main.pages.services && !main.pages.services.seo.noindex
+      ? sites.flatMap((site) =>
+          site.services
+            .filter((item) => item.href)
+            .map((item) => ({
+              url: `${siteUrl}${serviceHref(site.locale, item.id)}`,
+              changeFrequency: "monthly" as const,
+              priority: site.locale === "ar" ? 0.7 : 0.6,
+              ...alternates(Object.fromEntries(active.map((locale) => [locale, serviceHref(locale, item.id)]))),
+            })),
+        )
+      : [];
   const articleEntries = main.pages.articles
     ? sites.flatMap((site) =>
         site.articles
@@ -47,5 +60,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           }),
       )
     : [];
-  return [...pageEntries, ...articleEntries];
+  return [...pageEntries, ...serviceEntries, ...articleEntries];
 }
