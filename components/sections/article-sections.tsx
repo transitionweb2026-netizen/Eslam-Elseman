@@ -68,7 +68,7 @@ export function FeaturedArticle({ site, data, surface, id }: SectionProps<"featu
               <h2 id={`${id}-title`} className="t-sub mt-6">
                 {item.title}
               </h2>
-              <p className="mt-5 max-w-2xl text-lg leading-relaxed text-mist">{item.excerpt}</p>
+              <p className="mt-5 line-clamp-5 max-w-2xl text-lg leading-relaxed text-mist">{item.excerpt}</p>
               <ScalpelRule tone="dark" className="mt-10" />
               <div className="float mt-8 flex flex-wrap items-center justify-between gap-5 [--z:14px]">
                 <ArticleSummaryButton

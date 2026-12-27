@@ -1,6 +1,7 @@
 import type { Site, SiteArticle } from "@/lib/cms/site";
 import type { ServiceItem } from "@/lib/services";
 import { absoluteUrl, brandImages, pagePath, siteUrl, type InnerPage, type PageKey } from "./site";
+import { summarize } from "./text";
 
 /**
  * Schema.org graphs. Only confirmed facts are emitted: contact details, address and
@@ -137,7 +138,7 @@ export function articleGraph(site: Site, article: SiteArticle) {
         "@id": `${url}#article`,
         url,
         headline: article.title,
-        description: article.seoDescription || article.excerpt,
+        description: article.seoDescription || summarize(article.excerpt, 300),
         image: absoluteUrl(article.cover.src.src),
         inLanguage: locale,
         ...(article.publishedOn && { datePublished: article.publishedOn }),

@@ -8,6 +8,7 @@ import { BladeButton } from "@/components/ui/blade-button";
 import { IncisionLink } from "@/components/ui/incision-link";
 import { Modal } from "@/components/ui/modal";
 import type { ArticleItem, ArticleLabels } from "@/lib/media";
+import { toParagraphs } from "@/lib/text";
 
 type Props = {
   item: ArticleItem | null;
@@ -56,7 +57,13 @@ function Content({ item, labels, bookHref }: { item: ArticleItem; labels: Articl
         <h2 id={TITLE_ID} className="t-sub mt-2">
           {item.title}
         </h2>
-        <p className="mt-5 text-lg leading-relaxed text-ink/85">{item.excerpt}</p>
+        <div className="mt-5 space-y-4 text-lg leading-relaxed text-ink/85">
+          {toParagraphs(item.excerpt).map((paragraph, i) => (
+            <p key={i} className="whitespace-pre-line">
+              {paragraph}
+            </p>
+          ))}
+        </div>
 
         {item.points.length > 0 && (
           <h3 className="eyebrow mt-9 flex items-center gap-2.5 text-gold-deep">

@@ -4,6 +4,7 @@ import { Badge, Empty, PageTitle } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin/auth";
 import { getLang } from "@/lib/admin/lang";
 import { pagePath, siteUrl, type PageKey } from "@/lib/site";
+import { summarize } from "@/lib/text";
 
 export const metadata: Metadata = { title: "محركات البحث | Search engines" };
 export const instant = false;
@@ -85,7 +86,7 @@ export default async function SeoPage() {
           {articles.data.map((article) =>
             card(article.id, article[`title_${lang}`], `/admin/articles/${article.id}#group-seo`, article.noindex, (l) => ({
               title: article[`seo_title_${l}`] || `${article[`title_${l}`]} | ${settings.data?.[`site_name_${l}`] ?? ""}`,
-              description: article[`seo_description_${l}`] || article[`excerpt_${l}`],
+              description: article[`seo_description_${l}`] || summarize(article[`excerpt_${l}`] ?? ""),
               path: `/articles/${article[`slug_${l}`]}`,
             })),
           )}

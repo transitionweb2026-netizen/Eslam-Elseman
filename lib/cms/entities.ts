@@ -9,6 +9,7 @@ import {
   lines,
   link,
   list,
+  NO_LIMIT,
   number,
   phones,
   plain,
@@ -360,8 +361,8 @@ export const entities: Record<ContentType, EntityDefinition> = {
     groups: [
       group("main", "المقال", "Article", {
         title: text("العنوان", "Title", { max: 180, required: true }),
-        excerpt: area("الملخص", "Summary", { max: 600 }),
-        points: lines("النقاط الأساسية", "Key points", { max: 10, itemMax: 240 }),
+        excerpt: area("الملخص", "Summary", { max: NO_LIMIT }),
+        points: lines("النقاط الأساسية", "Key points", { max: 30, itemMax: 1000 }),
         body: rich("نص المقال", "Article text"),
       }),
       group("details", "التفاصيل", "Details", {

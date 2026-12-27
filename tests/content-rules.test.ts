@@ -14,6 +14,7 @@ import { buildSeed, bundledSource } from "@/lib/cms/seed";
 import { resolveSite } from "@/lib/cms/site";
 import { arabicSlug, isLatinSlug, latinSlug } from "@/lib/cms/slug";
 import { crossCheck, missingForPublishing, validateFields } from "@/lib/cms/validate";
+import { summarize, toParagraphs } from "@/lib/text";
 
 describe("field validation", () => {
   const service = entityFields("service");
@@ -30,6 +31,19 @@ describe("field validation", () => {
     assert.ok(problems.slug);
     assert.ok(problems.cta_href);
     assert.ok(problems.summary_ar);
+  });
+
+  test("an article summary of any length is accepted, with its paragraphs", () => {
+    const summary = `${"فقرة أولى طويلة جداً ".repeat(300)}\n\n${"Second paragraph ".repeat(300)}`;
+    const { values, problems } = validateFields(entityFields("article"), { title_ar: "مقال", excerpt_ar: summary });
+    assert.equal(problems.excerpt_ar, undefined);
+    assert.equal(toParagraphs(values.excerpt_ar as string).length, 2);
+  });
+
+  test("long text is shortened at a word for search results", () => {
+    const short = summarize(`${"كلمة ".repeat(80)}نهاية`);
+    assert.ok(short.length <= 160 && short.endsWith("…") && !short.includes("  "));
+    assert.equal(summarize("Short summary.\n\nSecond line."), "Short summary. Second line.");
   });
 
   test("values of unknown keys never pass through", () => {

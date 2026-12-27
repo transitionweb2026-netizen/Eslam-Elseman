@@ -4,6 +4,7 @@ import type { Picture } from "@/lib/images";
 import type { Site, SiteArticle } from "@/lib/cms/site";
 import type { ServiceItem } from "@/lib/services";
 import { absoluteUrl, brandImages, pagePath, serviceHref, siteUrl, type PageKey } from "./site";
+import { summarize } from "./text";
 
 type Card = {
   site: Site;
@@ -73,7 +74,8 @@ export function pageMetadata(site: Site, page: PageKey): Metadata {
 export function articleMetadata(site: Site, article: SiteArticle): Metadata {
   const href = (locale: Locale, slug: string) => `/${locale}${pagePath.articles}/${encodeURIComponent(slug)}`;
   const title = article.seoTitle || `${article.title} | ${site.settings.name}`;
-  const description = article.seoDescription || article.excerpt;
+  // The summary has no length limit; search results show about 160 characters.
+  const description = article.seoDescription || summarize(article.excerpt);
   return build({
     site,
     type: "article",

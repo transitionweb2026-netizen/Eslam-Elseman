@@ -15,6 +15,7 @@ import { articleLabels } from "@/lib/media";
 import { articleMetadata } from "@/lib/metadata";
 import { anchors, pageHref } from "@/lib/site";
 import { articleGraph } from "@/lib/structured-data";
+import { toParagraphs } from "@/lib/text";
 
 type Props = PageProps<"/[lang]/articles/[slug]">;
 
@@ -120,7 +121,13 @@ export default async function ArticlePage({ params }: Props) {
         <div className="bg-ivory">
           <div className="shell grid gap-14 py-16 lg:grid-cols-12 lg:gap-x-16 lg:py-24">
             <div className="lg:col-span-8">
-              <p className="mb-10 border-s-2 border-gold ps-6 text-xl leading-relaxed font-medium text-ink">{article.excerpt}</p>
+              <div className="mb-10 space-y-4 border-s-2 border-gold ps-6 text-xl leading-relaxed font-medium text-ink">
+                {toParagraphs(article.excerpt).map((paragraph, i) => (
+                  <p key={i} className="whitespace-pre-line">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
               {body ? (
                 <RichText document={body} locale={locale} picture={picture} />
               ) : (

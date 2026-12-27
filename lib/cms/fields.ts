@@ -83,6 +83,12 @@ export const text = (ar: string, en: string, options: Options & { max?: number; 
   kind: "text", localized: true, label: l(ar, en), max: 200, ...options,
 });
 /** A paragraph in both languages. */
+/**
+ * For long writing that should never have to be shortened, such as an article summary.
+ * The dashboard shows no counter; the ceiling only stops abuse.
+ */
+export const NO_LIMIT = 100_000;
+
 export const area = (ar: string, en: string, options: Options & { max?: number; highlight?: boolean } = {}): TextField => ({
   kind: "text", localized: true, label: l(ar, en), long: true, max: 1200, ...options,
 });
