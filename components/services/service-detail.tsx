@@ -1,8 +1,6 @@
 import Image from "next/image";
 import { Check, Info, Plus } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
-import { PortRing } from "@/components/brand/port-ring";
-import { cn } from "@/lib/cn";
 import type { ServiceItem, ServiceLabels } from "@/lib/services";
 
 /**
@@ -98,28 +96,6 @@ export function ServiceSections({ item, labels, level }: { item: ServiceItem; la
         {labels.note}
       </p>
     </>
-  );
-}
-
-/** Anaesthesia, duration, stay and recovery, when they are filled in. */
-export function ServiceFacts({ item, labels, className }: { item: ServiceItem; labels: ServiceLabels; className: string }) {
-  if (item.facts.length === 0) return null;
-  return (
-    <div className={cn("relative", className)}>
-      <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-linear-to-r from-gold via-gold-soft to-lemon rtl:bg-linear-to-l" />
-      <p className="eyebrow flex items-center gap-2.5 text-lemon">
-        <PortRing className="size-4" />
-        {labels.facts}
-      </p>
-      <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5">
-        {item.facts.map((fact) => (
-          <div key={fact.label} className="border-s border-gold/40 ps-4">
-            <dt className="text-xs text-mist">{fact.label}</dt>
-            <dd className="mt-1 text-sm leading-snug font-medium text-ivory">{fact.value}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
   );
 }
 

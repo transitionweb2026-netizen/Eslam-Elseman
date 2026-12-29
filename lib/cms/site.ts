@@ -284,9 +284,6 @@ export function resolveSite(source: ContentSource, locale: Locale): Site {
         image: picture(s.image_id),
         overview: own(s, "overview"),
         steps: strings(s[`steps_${locale}`]),
-        facts: (["anaesthesia", "duration", "stay", "recovery"] as const)
-          .map((key) => ({ label: t.popup.factLabels[key], value: own(s, key) }))
-          .filter((fact) => fact.value),
         benefits: strings(s[`benefits_${locale}`]),
         faq: objects(s.faqs)
           .map((entry) => ({ q: own(entry, "question"), a: own(entry, "answer") }))
@@ -538,7 +535,8 @@ export function resolveSite(source: ContentSource, locale: Locale): Site {
     },
     pages,
     specialties,
-    serviceCategories: specialties.map((s) => ({ id: s.slug, label: s.name, count: s.services.length })),
+    // A specialty without procedures yet gets no filter of its own.
+    serviceCategories: specialties.filter((s) => s.services.length > 0).map((s) => ({ id: s.slug, label: s.name, count: s.services.length })),
     services,
     videoTopics: topicOptions(videoTopicById, videos),
     videos,

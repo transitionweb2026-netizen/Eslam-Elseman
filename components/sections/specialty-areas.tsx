@@ -22,7 +22,6 @@ const surfaces = [
     badge: "bg-gold text-ink",
     line: undefined,
     linkText: "text-lemon",
-    offset: "",
   },
   {
     card: "text-ink",
@@ -36,7 +35,6 @@ const surfaces = [
     badge: "bg-lemon text-ink",
     line: "var(--color-gold-deep)",
     linkText: "text-ink",
-    offset: "lg:mt-16",
   },
   {
     card: "tone-lemon text-ink",
@@ -50,7 +48,6 @@ const surfaces = [
     badge: "bg-ink text-lemon",
     line: "var(--color-ink)",
     linkText: "text-ink",
-    offset: "lg:mt-6",
   },
   {
     card: "text-ink",
@@ -64,7 +61,6 @@ const surfaces = [
     badge: "bg-ink text-lemon",
     line: "var(--color-gold-deep)",
     linkText: "text-ink",
-    offset: "lg:mt-20",
   },
 ] as const;
 
@@ -77,22 +73,72 @@ type Props = {
   headingLevel?: "h3" | "h4";
 };
 
+/** Procedures listed on a card; the rest are counted in a last line. */
+const LISTED = 5;
+
+/**
+ * Cards per row from `lg` and from `xl`, for any number of specialties: rows are
+ * full where possible, and a shorter last row is centred (5 → 3 + 2).
+ */
+function columns(count: number) {
+  if (count % 3 === 0) return { lg: 3, xl: 3 };
+  if (count % 4 === 0 || count % 4 === 3) return { lg: 2, xl: 4 };
+  return { lg: 3, xl: 3 };
+}
+
+/**
+ * Where the eye stands for card `i` (the `--side` of app/depth.css): towards the
+ * middle of its row, so every block shows the walls that face the centre.
+ */
+function side(i: number, count: number, cols: number) {
+  const row = Math.floor(i / cols);
+  const inRow = Math.min(cols, count - row * cols);
+  // Centre of the card, in columns from the inline start (a short row is centred).
+  const x = (cols - inRow) / 2 + (i - row * cols) + 0.5;
+  const t = ((cols / 2 - x) / ((cols - 1) / 2)) * (cols === 2 ? 0.7 : 1);
+  // Never straight ahead: a block seen square-on looks flat.
+  return Number((Math.sign(t || 1) * Math.max(Math.abs(t), 0.55)).toFixed(2));
+}
+
 /**
  * The areas of care, each linking to the procedure index pre-filtered to that
  * area. Specialties and procedures are managed in the dashboard.
  */
 export function SpecialtyAreas({ site, id, className, headingLevel: Heading = "h3" }: Props) {
   const { locale, t } = site;
+  const count = site.specialties.length;
+  const cols = columns(count);
 
   return (
-    <ul className={cn("stage-4 grid gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-4 lg:items-start lg:gap-x-12", className)}>
+    <ul
+      className={cn(
+        // Every card in a row stands as tall as the tallest one.
+        "flex flex-wrap justify-center gap-y-14 [column-gap:var(--gap)] [--cols:1] [--gap:2.5rem] sm:[--cols:2] lg:[--cols:var(--cols-lg)] lg:[--gap:3rem]",
+        "xl:[--cols:var(--cols-xl)]",
+        className,
+      )}
+      style={{ "--cols-lg": cols.lg, "--cols-xl": cols.xl } as CSSProperties}
+    >
       {site.specialties.map((specialty, i) => {
         const s = surfaces[i % surfaces.length];
         const photo = specialty.image;
         const titleId = `${id}-area-${specialty.slug}`;
+        const listed = specialty.services.slice(0, LISTED);
+        const more = specialty.services.length - listed.length;
         return (
-          <li key={specialty.id} className={s.offset}>
-            <article aria-labelledby={titleId}>
+          <li
+            key={specialty.id}
+            className="flex [--side:0.7] sm:[--side:var(--side-sm)] lg:[--side:var(--side-lg)] xl:[--side:var(--side-xl)]"
+            style={
+              {
+                flex: "0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols))",
+                "--side-sm": side(i, count, 2),
+                "--side-lg": side(i, count, cols.lg),
+                "--side-xl": side(i, count, cols.xl),
+              } as CSSProperties
+            }
+          >
+            <article aria-labelledby={titleId} className="min-w-0 flex-1">
               <Slab
                 shape="te"
                 skin={s.skin}
@@ -102,7 +148,11 @@ export function SpecialtyAreas({ site, id, className, headingLevel: Heading = "h
                 contentClassName="min-h-[27rem] p-7"
                 hit={
                   <Link
-                    href={pageHref(locale, "services", { query: { category: specialty.slug }, hash: anchors.procedures })}
+                    href={pageHref(locale, "services", {
+                      // Without procedures yet, the card opens the whole index rather than an empty filter.
+                      query: specialty.services.length > 0 ? { category: specialty.slug } : undefined,
+                      hash: anchors.procedures,
+                    })}
                     className="slab__hit"
                   >
                     <span className="sr-only">
@@ -115,10 +165,12 @@ export function SpecialtyAreas({ site, id, className, headingLevel: Heading = "h
                   <span aria-hidden className={cn("float num num-3d text-6xl leading-none [--z:6px] [--zl:20px]", s.num)}>
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <span className={cn("cut-blade rise px-2.5 py-1 text-xs font-semibold [--cut:6px]", s.badge)}>
-                    <span className="num me-1 not-italic">{String(specialty.services.length).padStart(2, "0")}</span>
-                    {t.services.count}
-                  </span>
+                  {specialty.services.length > 0 && (
+                    <span className={cn("cut-blade rise px-2.5 py-1 text-xs font-semibold [--cut:6px]", s.badge)}>
+                      <span className="num me-1 not-italic">{String(specialty.services.length).padStart(2, "0")}</span>
+                      {t.services.count}
+                    </span>
+                  )}
                 </div>
 
                 {/* The photo is set into the block, from edge to edge */}
@@ -129,7 +181,7 @@ export function SpecialtyAreas({ site, id, className, headingLevel: Heading = "h
                       alt={photo.alt}
                       fill
                       placeholder="blur"
-                      sizes="(min-width: 64rem) 26vw, (min-width: 40rem) 50vw, 100vw"
+                      sizes={`(min-width: 80rem) ${Math.ceil(100 / cols.xl)}vw, (min-width: 64rem) ${Math.ceil(100 / cols.lg)}vw, (min-width: 40rem) 50vw, 100vw`}
                       className="slab__pic object-cover"
                       style={{ objectPosition: photo.position }}
                     />
@@ -148,16 +200,28 @@ export function SpecialtyAreas({ site, id, className, headingLevel: Heading = "h
                   <SpecialtyIcon name={specialty.icon} />
                   {specialty.name}
                 </Heading>
-                <p className={cn("mt-3 text-sm leading-relaxed", s.text)}>{specialty.description}</p>
+                {specialty.description && (
+                  <p className={cn("mt-3 text-sm leading-relaxed whitespace-pre-line", s.text)}>{specialty.description}</p>
+                )}
 
-                <ul className="mt-6 space-y-2.5">
-                  {specialty.services.map((name) => (
-                    <li key={name} className={cn("flex items-start gap-2.5 text-sm", s.item)}>
-                      <PortRing className="mt-1 size-3" core={s.core} ring={s.ring} />
-                      {name}
-                    </li>
-                  ))}
-                </ul>
+                {listed.length > 0 && (
+                  <ul className="mt-6 space-y-2.5">
+                    {listed.map((name) => (
+                      <li key={name} className={cn("flex items-start gap-2.5 text-sm", s.item)}>
+                        <PortRing className="mt-1 size-3 flex-none" core={s.core} ring={s.ring} />
+                        {name}
+                      </li>
+                    ))}
+                    {more > 0 && (
+                      <li className={cn("ps-5.5 text-sm font-semibold", s.item)}>
+                        <span dir="ltr" className="num not-italic">
+                          +{more}
+                        </span>{" "}
+                        {t.services.count}
+                      </li>
+                    )}
+                  </ul>
+                )}
 
                 <p
                   aria-hidden

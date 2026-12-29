@@ -168,7 +168,7 @@ export const en: Dictionary = {
     },
     areas: {
       eyebrow: "Areas of care",
-      title: "Four areas. *One* index.",
+      title: "Several areas. *One* index.",
       intro: "Each area takes you straight to its procedures in the services index.",
       count: "procedures",
       view: "View procedures",
@@ -211,13 +211,6 @@ export const en: Dictionary = {
     modal: {
       overview: "Overview",
       involves: "What the procedure involves",
-      facts: "General information",
-      factLabels: {
-        anaesthesia: "Anaesthesia",
-        duration: "Duration",
-        stay: "Hospital stay",
-        recovery: "Recovery",
-      },
       benefits: "Potential benefits",
       faq: "Common questions",
       book: "Book a consultation",

@@ -1,9 +1,9 @@
 "use client";
 
-import { Copy, Eye, History, Save, Send, Trash2, Undo2 } from "lucide-react";
+import { ChevronDown, Copy, Eye, History, Save, Send, Trash2, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   createContent, deleteContent, duplicateContent, publish, saveContent, saveSection, unpublish, type SectionSettings,
 } from "@/lib/admin/actions";
@@ -465,9 +465,9 @@ function Editor({ storageKey, title, about, type, section, groups, row, version:
         </div>
       </div>
 
-      {groups.length > 2 && (
+      {groups.filter((group) => !group.advanced).length > 2 && (
         <nav aria-label={tr("أجزاء الفورم", "Parts of this form")} className="mb-6 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-          {groups.map((group) => (
+          {groups.filter((group) => !group.advanced).map((group) => (
             <a key={group.id} href={`#group-${group.id}`} className="font-medium text-gold-deep underline decoration-gold/40 underline-offset-4 hover:decoration-gold">
               {pick(group.label)}
             </a>
@@ -476,17 +476,23 @@ function Editor({ storageKey, title, about, type, section, groups, row, version:
       )}
 
       <div className="space-y-6">
-        {groups.map((group) => (
-          <section key={group.id} id={`group-${group.id}`} aria-labelledby={`group-${group.id}-title`} className="adm-card scroll-mt-36 p-5 sm:p-7">
-            <h2 id={`group-${group.id}-title`} className="text-lg font-bold">
-              {pick(group.label)}
-            </h2>
-            {group.help && <p className="mt-1 text-sm text-stone">{pick(group.help)}</p>}
-            <div className="mt-5">
+        {groups.map((group) =>
+          group.advanced ? (
+            <Folded key={group.id} id={`group-${group.id}`} label={pick(group.label)} help={group.help && pick(group.help)} needsAttention={hasProblem(group, problems)}>
               <FieldsForm fields={group.fields} values={values} onChange={change} />
-            </div>
-          </section>
-        ))}
+            </Folded>
+          ) : (
+            <section key={group.id} id={`group-${group.id}`} aria-labelledby={`group-${group.id}-title`} className="adm-card scroll-mt-36 p-5 sm:p-7">
+              <h2 id={`group-${group.id}-title`} className="text-lg font-bold">
+                {pick(group.label)}
+              </h2>
+              {group.help && <p className="mt-1 text-sm text-stone">{pick(group.help)}</p>}
+              <div className="mt-5">
+                <FieldsForm fields={group.fields} values={values} onChange={change} />
+              </div>
+            </section>
+          ),
+        )}
       </div>
 
       {!isNew && (
@@ -538,4 +544,30 @@ function Editor({ storageKey, title, about, type, section, groups, row, version:
       )}
     </FormProvider>
   );
+}
+
+/** Advanced settings, folded away. They open (and stay open) when one of their fields needs attention. */
+function Folded({ id, label, help, needsAttention, children }: { id: string; label: string; help?: string; needsAttention: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  // Before the form scrolls to the first problem.
+  useLayoutEffect(() => {
+    if (needsAttention && ref.current) ref.current.open = true;
+  }, [needsAttention]);
+  return (
+    <details ref={ref} id={id} className="adm-card group/advanced scroll-mt-36 p-5 sm:p-7">
+      <summary className="flex cursor-pointer list-none items-start justify-between gap-4 [&::-webkit-details-marker]:hidden">
+        <span>
+          <h2 className="text-lg font-bold">{label}</h2>
+          {help && <span className="mt-1 block text-sm text-stone">{help}</span>}
+        </span>
+        <ChevronDown aria-hidden className="mt-1 size-5 flex-none text-stone transition-transform group-open/advanced:rotate-180" />
+      </summary>
+      <div className="mt-5">{children}</div>
+    </details>
+  );
+}
+
+/** True when a field of the group has a problem (keys are "name", "name_ar" or "name.0.part"). */
+function hasProblem(group: FieldGroup, problems: FieldProblems) {
+  return Object.keys(problems).some((key) => Object.keys(group.fields).some((name) => key === name || key.startsWith(`${name}_`) || key.startsWith(`${name}.`)));
 }

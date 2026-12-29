@@ -14,6 +14,7 @@ import type { PageKey } from "@/lib/site";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSessionClient } from "@/lib/supabase/server";
 import { asAdmin, dbFailure, done, fail, isCollection, publishingProblem, refreshSite } from "./action-tools";
+import { hasAddress, newAddress, savedAddress } from "./addresses";
 import type { ErrorCode } from "./errors";
 import { isLang, LANG_COOKIE, type Lang } from "./i18n";
 import { bookingStatuses, type BookingStatus, type Result, type Row, type SectionRow } from "./types";
@@ -83,6 +84,7 @@ export async function createContent(type: ContentType, input: Values): Promise<R
     const { values, problems } = validateFields(entityFields(type), Object(input));
     Object.assign(problems, crossCheck(type, values));
     if (Object.keys(problems).length) return fail("invalid", { fields: problems });
+    if (hasAddress(type)) values.slug = await newAddress(client, type, values);
 
     const { data: last } = await client.from(tables[type]).select("sort_order").order("sort_order", { ascending: false }).limit(1).maybeSingle();
     const { data, error } = await client
@@ -111,7 +113,12 @@ export async function saveContent(type: ContentType, id: string, version: number
     if (Object.keys(problems).length) return fail("invalid", { fields: problems });
 
     const known = new Set(Object.entries(fields).flatMap(([name, field]) => storedKeys(name, field)));
-    const patch = Object.fromEntries(Object.keys(Object(changes)).filter((key) => known.has(key)).map((key) => [key, values[key]]));
+    const keys = new Set(Object.keys(Object(changes)).filter((key) => known.has(key)));
+    if (hasAddress(type)) {
+      values.slug = await savedAddress(client, type, row, values);
+      if (values.slug !== row.slug) keys.add("slug");
+    }
+    const patch = Object.fromEntries([...keys].map((key) => [key, values[key]]));
     if (Object.keys(patch).length === 0) return done(row);
     const { data, error } = await client.from(tables[type]).update(patch).eq("id", id).eq("version", version).select("*").maybeSingle<Row>();
     if (error) return dbFailure(error);

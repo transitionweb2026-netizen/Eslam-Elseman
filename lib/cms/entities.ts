@@ -66,7 +66,14 @@ export const isContentType = (value: unknown): value is ContentType => contentTy
 export const singletons = ["doctor", "footer", "settings", "texts"] as const satisfies readonly ContentType[];
 export const isSingleton = (type: ContentType) => (singletons as readonly string[]).includes(type);
 
-export type FieldGroup = { id: string; label: Localized; help?: Localized; fields: Fields };
+export type FieldGroup = {
+  id: string;
+  label: Localized;
+  help?: Localized;
+  fields: Fields;
+  /** Technical settings: the form shows them folded away until opened. */
+  advanced?: boolean;
+};
 
 export type EntityDefinition = {
   /** One item, e.g. "service". */
@@ -90,6 +97,14 @@ const group = (id: string, ar: string, en: string, fields: Fields, help?: Locali
   fields,
   help,
 });
+/** Settings that rarely need a change (the item's address, a button's destination), folded away. */
+const advanced = (id: string, fields: Fields): FieldGroup => ({
+  id,
+  label: { ar: "إعدادات متقدمة (اختياري)", en: "Advanced settings (optional)" },
+  help: { ar: "لا تحتاج لتغيير شيء هنا عادةً.", en: "Usually nothing here needs a change." },
+  fields,
+  advanced: true,
+});
 
 const demo = toggle("محتوى تجريبي مؤقت", "Temporary demo content", {
   initial: false,
@@ -112,13 +127,13 @@ const canonical = {
   canonical_ar: plain("الرابط الأساسي للعربية (فارغ عادةً)", "Arabic canonical address (normally empty)", { format: "url", max: 400, half: true }),
   canonical_en: plain("الرابط الأساسي للإنجليزية (فارغ عادةً)", "English canonical address (normally empty)", { format: "url", max: 400, half: true }),
 };
+/** Made by the server when left empty (lib/admin/actions.ts): from the English name, or a short code. */
 const slug = plain("الاسم في الرابط", "Name in the address", {
   format: "slug",
-  required: true,
   max: 80,
   help: {
-    ar: "حروف إنجليزية صغيرة وأرقام وشرطات. تغييره يوقف الروابط القديمة.",
-    en: "Lowercase letters, numbers and dashes. Changing it breaks old links.",
+    ar: "يتكوّن تلقائياً من الاسم الإنجليزي، فلا تحتاج لكتابته. إن غيّرته: حروف إنجليزية صغيرة وأرقام وشرطات، وتتوقف الروابط القديمة.",
+    en: "Made automatically from the English name, so there is no need to type it. If you change it: lowercase letters, numbers and dashes; old links stop working.",
   },
 });
 const orientation = select("اتجاه الفيديو", "Video shape", [
@@ -252,8 +267,8 @@ export const entities: Record<ContentType, EntityDefinition> = {
           { value: "shield", label: { ar: "وقاية", en: "Protection" } },
         ], { half: true }),
         is_enabled: toggle("مفعّل", "Enabled", { half: true }),
-        slug,
       }),
+      advanced("advanced", { slug }),
     ],
   },
   service: {
@@ -279,10 +294,6 @@ export const entities: Record<ContentType, EntityDefinition> = {
       group("details", "تفاصيل النافذة", "Popup details", {
         overview: area("نبذة عن الإجراء", "Overview", { max: 3000 }),
         steps: lines("خطوات الإجراء", "What the procedure involves", { max: 12, itemMax: 400 }),
-        anaesthesia: text("التخدير", "Anaesthesia", { max: 120 }),
-        duration: text("المدة", "Duration", { max: 120 }),
-        stay: text("الإقامة", "Hospital stay", { max: 120 }),
-        recovery: text("التعافي", "Recovery", { max: 160 }),
         benefits: lines("الفوائد المحتملة", "Potential benefits", { max: 12, itemMax: 240 }),
         faqs: list("أسئلة عن الإجراء", "Procedure questions", { ar: "سؤال", en: "Question" }, {
           question: text("السؤال", "Question", { max: 240, required: true }),
@@ -290,7 +301,7 @@ export const entities: Record<ContentType, EntityDefinition> = {
         }),
         gallery: images("صور إضافية", "Related images", { max: 8 }),
       }),
-      group("link", "الزر والرابط", "Button and address", {
+      advanced("link", {
         cta_label: text("نص زر الحجز (فارغ = الافتراضي)", "Booking button text (empty = default)", { max: 60 }),
         cta_href: link("وجهة الزر (فارغ = نموذج الحجز لهذا الإجراء)", "Button destination (empty = booking form for this procedure)"),
         slug,
@@ -303,7 +314,7 @@ export const entities: Record<ContentType, EntityDefinition> = {
     path: "video-categories",
     labelField: "name",
     collection: { create: true, duplicate: false, order: true },
-    groups: [group("main", "الموضوع", "Topic", { name: text("الاسم", "Name", { max: 80, required: true }), slug })],
+    groups: [group("main", "الموضوع", "Topic", { name: text("الاسم", "Name", { max: 80, required: true }) }), advanced("advanced", { slug })],
   },
   video: {
     one: { ar: "فيديو", en: "Video" },
@@ -339,7 +350,7 @@ export const entities: Record<ContentType, EntityDefinition> = {
         orientation,
         duration: plain("المدة (مثل 2:45)", "Duration (e.g. 2:45)", { format: "duration", max: 8, half: true }),
       }),
-      group("seo", "محركات البحث", "Search engines", { ...seo, slug }),
+      { ...group("seo", "محركات البحث والرابط (اختياري)", "Search engines and address (optional)", { ...seo, slug }), advanced: true },
     ],
   },
   article_category: {
@@ -348,7 +359,7 @@ export const entities: Record<ContentType, EntityDefinition> = {
     path: "article-categories",
     labelField: "name",
     collection: { create: true, duplicate: false, order: true },
-    groups: [group("main", "الموضوع", "Topic", { name: text("الاسم", "Name", { max: 80, required: true }), slug })],
+    groups: [group("main", "الموضوع", "Topic", { name: text("الاسم", "Name", { max: 80, required: true }) }), advanced("advanced", { slug })],
   },
   article: {
     one: { ar: "مقال", en: "Article" },

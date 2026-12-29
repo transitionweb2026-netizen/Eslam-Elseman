@@ -19,7 +19,6 @@ export type ServiceItem = {
   image: Picture;
   overview: string;
   steps: string[];
-  facts: { label: string; value: string }[];
   benefits: string[];
   faq: { q: string; a: string }[];
   gallery: Picture[];

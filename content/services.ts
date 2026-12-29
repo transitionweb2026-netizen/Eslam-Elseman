@@ -3,14 +3,6 @@ import type { Localized } from "./types";
 
 export type ServiceCategory = "laparoscopic" | "general" | "anorectal" | "minor";
 
-/** General facts shown in the procedure popup. Always phrased as "usually". */
-export type ServiceFacts = {
-  anaesthesia: Localized;
-  duration: Localized;
-  stay: Localized;
-  recovery: Localized;
-};
-
 export type ServiceDetails = {
   /**
    * DEMO CONTENT — general patient-education copy written to show the layout.
@@ -21,7 +13,6 @@ export type ServiceDetails = {
   overview: Localized;
   /** What the procedure involves, step by step. */
   steps: Localized<string[]>;
-  facts: ServiceFacts;
   benefits: Localized<string[]>;
   faq: { q: Localized; a: Localized }[];
 };
@@ -92,12 +83,6 @@ export const services: Service[] = [
           "The openings are closed with fine stitches or skin glue, and a recovery plan is agreed.",
         ],
       },
-      facts: {
-        anaesthesia: { ar: "كلي", en: "General" },
-        duration: { ar: "عادةً من ساعة إلى ساعتين", en: "Usually 1–2 hours" },
-        stay: { ar: "اليوم نفسه أو ليلة واحدة", en: "Same day or one night" },
-        recovery: { ar: "النشاط الخفيف خلال أسبوع إلى أسبوعين تقريباً", en: "Light activity within about 1–2 weeks" },
-      },
       benefits: {
         ar: [
           "جروح صغيرة وألم أقل عادةً بعد العملية",
@@ -159,12 +144,6 @@ export const services: Service[] = [
           "The hernia is returned to the abdomen and a mesh is placed over the weak area.",
           "The openings are closed, and you are usually walking the same day.",
         ],
-      },
-      facts: {
-        anaesthesia: { ar: "كلي", en: "General" },
-        duration: { ar: "عادةً من ساعة إلى ساعتين", en: "Usually 1–2 hours" },
-        stay: { ar: "غالباً في اليوم نفسه", en: "Often the same day" },
-        recovery: { ar: "تجنّب حمل الأوزان الثقيلة لعدة أسابيع", en: "No heavy lifting for a few weeks" },
       },
       benefits: {
         ar: [
@@ -228,12 +207,6 @@ export const services: Service[] = [
           "Antibiotics and pain relief are given as needed, and eating is resumed gradually.",
         ],
       },
-      facts: {
-        anaesthesia: { ar: "كلي", en: "General" },
-        duration: { ar: "ساعة تقريباً في المعتاد", en: "Usually about an hour" },
-        stay: { ar: "عادةً يوم إلى يومين", en: "Usually 1–2 days" },
-        recovery: { ar: "معظم الأنشطة خلال أسبوع إلى ثلاثة أسابيع", en: "Most activities within 1–3 weeks" },
-      },
       benefits: {
         ar: [
           "علاج مصدر الالتهاب نفسه",
@@ -295,12 +268,6 @@ export const services: Service[] = [
           "The organs are examined, and samples are taken when useful.",
           "Findings and next steps are explained once you are awake.",
         ],
-      },
-      facts: {
-        anaesthesia: { ar: "كلي", en: "General" },
-        duration: { ar: "غالباً أقل من ساعة", en: "Often under an hour" },
-        stay: { ar: "عادةً في اليوم نفسه", en: "Usually the same day" },
-        recovery: { ar: "يتحسن أغلب المرضى خلال أيام", en: "Most people feel well within a few days" },
       },
       benefits: {
         ar: [
@@ -364,12 +331,6 @@ export const services: Service[] = [
           "The wound is closed, and you usually go home the same day.",
         ],
       },
-      facts: {
-        anaesthesia: { ar: "موضعي أو نصفي أو كلي", en: "Local, regional or general" },
-        duration: { ar: "ساعة تقريباً في المعتاد", en: "Usually about an hour" },
-        stay: { ar: "غالباً في اليوم نفسه", en: "Often the same day" },
-        recovery: { ar: "تجنّب حمل الأوزان الثقيلة لعدة أسابيع", en: "No heavy lifting for a few weeks" },
-      },
       benefits: {
         ar: [
           "مناسبة لأنواع وأحجام كثيرة من الفتق",
@@ -431,12 +392,6 @@ export const services: Service[] = [
           "Part or all of the gland is removed while protecting the voice nerves and parathyroid glands.",
           "Voice and calcium levels are checked afterwards, and follow-up blood tests are arranged.",
         ],
-      },
-      facts: {
-        anaesthesia: { ar: "كلي", en: "General" },
-        duration: { ar: "عادةً من ساعة إلى ثلاث ساعات", en: "Usually 1–3 hours" },
-        stay: { ar: "ليلة واحدة في الغالب", en: "Usually one night" },
-        recovery: { ar: "معظم الأنشطة اليومية خلال أسبوعين تقريباً", en: "Most daily activities within about 2 weeks" },
       },
       benefits: {
         ar: [
@@ -500,12 +455,6 @@ export const services: Service[] = [
           "The tissue is sent for analysis and the results are reviewed with you.",
         ],
       },
-      facts: {
-        anaesthesia: { ar: "موضعي أو كلي", en: "Local or general" },
-        duration: { ar: "عادةً أقل من ساعة", en: "Usually under an hour" },
-        stay: { ar: "عادةً في اليوم نفسه", en: "Usually the same day" },
-        recovery: { ar: "العودة لمعظم الأنشطة خلال أيام", en: "Back to most activities within days" },
-      },
       benefits: {
         ar: [
           "تشخيص نهائي للكتلة المستأصلة",
@@ -567,12 +516,6 @@ export const services: Service[] = [
           "A procedure or surgery when symptoms persist, matched to the condition.",
           "Clear aftercare instructions and a follow-up visit.",
         ],
-      },
-      facts: {
-        anaesthesia: { ar: "بحسب الإجراء", en: "Depends on the procedure" },
-        duration: { ar: "عادةً أقل من ساعة", en: "Usually under an hour" },
-        stay: { ar: "عادةً في اليوم نفسه", en: "Usually the same day" },
-        recovery: { ar: "من أسبوع إلى ثلاثة أسابيع بحسب الإجراء", en: "About 1–3 weeks, depending on the procedure" },
       },
       benefits: {
         ar: [
@@ -636,12 +579,6 @@ export const services: Service[] = [
           "A wound-care plan with advice on hygiene and hair removal.",
         ],
       },
-      facts: {
-        anaesthesia: { ar: "موضعي أو نصفي أو كلي", en: "Local, spinal or general" },
-        duration: { ar: "عادةً أقل من ساعة", en: "Usually under an hour" },
-        stay: { ar: "عادةً في اليوم نفسه", en: "Usually the same day" },
-        recovery: { ar: "من أسبوعين إلى عدة أسابيع بحسب طريقة الإغلاق", en: "Two weeks to several weeks, depending on the closure" },
-      },
       benefits: {
         ar: [
           "إزالة مصدر الالتهابات المتكررة",
@@ -703,12 +640,6 @@ export const services: Service[] = [
           "Complete removal, including the cyst wall, to lower the chance of recurrence.",
           "Stitches and a dressing; stitches usually come out after 7–14 days.",
         ],
-      },
-      facts: {
-        anaesthesia: { ar: "موضعي", en: "Local" },
-        duration: { ar: "عادةً من 20 إلى 45 دقيقة", en: "Usually 20–45 minutes" },
-        stay: { ar: "العودة إلى البيت في اليوم نفسه", en: "Home the same day" },
-        recovery: { ar: "العودة للنشاط المعتاد خلال أيام في الغالب", en: "Usually back to normal within days" },
       },
       benefits: {
         ar: [

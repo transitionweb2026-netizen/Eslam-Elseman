@@ -526,7 +526,6 @@ export function buildSeed(): Seed {
             overview: details.overview,
             steps: details.steps,
             benefits: details.benefits,
-            ...details.facts,
             cta_label: same(""),
           }),
           faqs: items(details.faq, (entry) => pair({ question: entry.q, answer: entry.a })),

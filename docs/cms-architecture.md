@@ -35,7 +35,7 @@ Admin ──▶ /admin (server-rendered) ──▶ server actions ──▶ work
 | `page_sections` | One row per section: `type`, `data` (fields of that section type), `surface`, `is_visible`, `sort_order` | `page_id` → `pages` (cascade) |
 | `doctor_profile` | Single row: name, title, biography, contact | `portrait_id` → `media_assets` |
 | `specialties` | Specialty areas (shown as sections, never as pages) | has many `services` |
-| `services` | Procedures; feed the cards and their popups | `specialty_id` → `specialties` (restrict) |
+| `services` | Procedures; feed the cards and their popups. The columns `anaesthesia_*`, `duration_*`, `stay_*` and `recovery_*` are no longer edited or shown, and are kept only so no data is dropped | `specialty_id` → `specialties` (restrict) |
 | `video_categories`, `videos` | Video topics and 9:16 videos (file or YouTube) | `category_id` → topic (restrict); `file_id`, `cover_id` → media; `service_id` → service |
 | `article_categories`, `articles` | Topics and articles; rich text in `body_ar` and `body_en`; one address per language (`slug_ar`, `slug_en`) | `category_id` → topic (restrict); image ids → media; `service_id` → service |
 | `testimonials` | Written or video testimonials, with `approval_status`, `approved_on` and a private `consent_note` | media and service ids |

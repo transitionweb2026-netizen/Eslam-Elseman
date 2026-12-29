@@ -6,7 +6,7 @@ import { BladeButton } from "@/components/ui/blade-button";
 import { Modal } from "@/components/ui/modal";
 import { Pending } from "@/components/ui/pending";
 import type { ServiceItem, ServiceLabels } from "@/lib/services";
-import { ServiceFacts, ServiceSections } from "./service-detail";
+import { ServiceSections } from "./service-detail";
 
 type Props = {
   /** The procedure to show; null keeps the popup closed. */
@@ -17,7 +17,7 @@ type Props = {
 
 const TITLE_ID = "service-modal-title";
 
-/** Procedure popup: large image and key facts beside the full explanation. */
+/** Procedure popup: large image beside the full explanation. */
 export function ServiceModal({ item, labels, onClose }: Props) {
   return (
     <Modal
@@ -35,8 +35,8 @@ export function ServiceModal({ item, labels, onClose }: Props) {
 function Content({ item, labels }: { item: ServiceItem; labels: ServiceLabels }) {
   return (
     <>
-      {/* Media column: image with the general facts set into it */}
-      <aside className="tone-dark relative flex flex-col bg-ink text-ivory lg:h-full lg:justify-end">
+      {/* Media column */}
+      <aside className="tone-dark relative flex flex-col bg-ink text-ivory lg:h-full">
         <div className="relative aspect-[16/10] overflow-hidden lg:absolute lg:inset-0 lg:aspect-auto">
           <Image
             src={item.image.src}
@@ -47,7 +47,8 @@ function Content({ item, labels }: { item: ServiceItem; labels: ServiceLabels })
             className="object-cover"
             style={{ objectPosition: item.image.position }}
           />
-          <div aria-hidden className="absolute inset-0 bg-linear-to-t from-ink via-ink/35 to-ink/40 lg:via-ink/20" />
+          {/* Shade behind the number and the specialty label */}
+          <div aria-hidden className="absolute inset-0 bg-linear-to-b from-ink/70 via-ink/10 to-transparent" />
           <div className="absolute start-6 top-5 flex items-center gap-4 sm:start-8 sm:top-7">
             <span aria-hidden className="num text-5xl leading-none text-lemon sm:text-6xl">
               {item.number}
@@ -57,9 +58,6 @@ function Content({ item, labels }: { item: ServiceItem; labels: ServiceLabels })
             </span>
           </div>
         </div>
-
-        {/* Desktop: set into the image. Phones get the same block below the title. */}
-        <ServiceFacts item={item} labels={labels} className="hidden bg-ink/80 px-8 pt-7 pb-9 backdrop-blur-md lg:block" />
       </aside>
 
       {/* Content column */}
@@ -72,12 +70,6 @@ function Content({ item, labels }: { item: ServiceItem; labels: ServiceLabels })
             </h2>
             <p className="mt-4 text-lg leading-relaxed text-stone">{item.summary}</p>
           </header>
-
-          <ServiceFacts
-            item={item}
-            labels={labels}
-            className="tone-dark cut-be mt-8 bg-ink px-6 pt-6 pb-7 text-ivory [--cut:20px] sm:px-8 lg:hidden"
-          />
 
           <ServiceSections item={item} labels={labels} level={2} />
         </div>

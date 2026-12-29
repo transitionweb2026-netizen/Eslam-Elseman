@@ -165,7 +165,7 @@ npm run start
 Then:
 1. Open `http://localhost:3000/ar` and `/en`. Both should look as before.
 2. Open `http://localhost:3000/admin`, sign in, and look at the overview.
-3. Change something small, for example a service's duration. Use **Preview**, then
+3. Change something small, for example a service's short description. Use **Preview**, then
    **Publish**, and check the public page.
 
 ## 9. Hosting (later, with your approval)

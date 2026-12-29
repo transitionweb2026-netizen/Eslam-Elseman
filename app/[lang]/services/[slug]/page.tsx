@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { hasLocale } from "@/content/types";
 import { JsonLd } from "@/components/json-ld";
-import { ServiceFacts, ServiceSections } from "@/components/services/service-detail";
+import { ServiceSections } from "@/components/services/service-detail";
 import { BladeButton } from "@/components/ui/blade-button";
 import { Pending } from "@/components/ui/pending";
 import type { Site } from "@/lib/cms/site";
@@ -111,8 +111,7 @@ export default async function ServicePage({ params }: Props) {
             </div>
 
             <aside className="lg:col-span-4">
-              <div className="space-y-8 lg:sticky lg:top-28">
-                <ServiceFacts item={item} labels={labels} className="tone-dark cut-be bg-ink px-6 pt-6 pb-7 text-ivory [--cut:20px] sm:px-8" />
+              <div className="lg:sticky lg:top-28">
                 <BladeButton href={item.bookHref}>{item.bookLabel}</BladeButton>
               </div>
             </aside>
